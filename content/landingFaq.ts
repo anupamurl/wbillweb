@@ -30,12 +30,12 @@ export const landingFaq: FaqItem[] = [
   {
     question: 'How do item photos on bills work?',
     answer:
-      'Item photos are coming soon. You will be able to add up to 3 photos of what the customer bought, so there is no “which item?” argument later. Photos are made small on your phone before upload and appear in the PDF and bill link. Free shops get 1 photo per bill and 20 photo bills a month; Pro shops get up to 3 photos on every bill.',
+      'Add up to 3 photos of what the customer bought, so there is no “which item?” argument later. Photos are made small on your phone before upload, location data is removed, and they appear in the PDF and the bill link. Free shops get 1 photo per bill and 20 photo bills a month; Pro shops get up to 3 photos on every bill.',
   },
   {
     question: 'How do I share a bill on WhatsApp?',
     answer:
-      'Save the bill and tap Share. It goes from your own phone as a PDF on WhatsApp, SMS or any app. WBill never sends messages on its own. Your customer does not need any app or account to open it.',
+      'Save the bill and tap Share. It goes from your own phone as a PDF and a bill link on WhatsApp, SMS or any app. WBill never sends messages on its own. Your customer does not need any app or account to open it.',
   },
   {
     question: 'Is my data safe?',

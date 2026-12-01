@@ -8,7 +8,7 @@ import type { Availability } from '@/components/landing/primitives';
  * so a status only ever needs changing here.
  *
  *   live    — Available now
- *   planned — Coming soon (Phase 1)
+ *   planned — Coming soon
  *   later   — Coming later (Phase 2 and after)
  */
 export type Feature = {
@@ -58,7 +58,7 @@ export const features: Feature[] = [
     id: 'link',
     group: 'billing',
     icon: 'chat',
-    status: 'planned',
+    status: 'live',
     title: 'Share as a bill link',
     body: 'Send a link the customer opens in any browser. Links are long and random, so nobody can guess them.',
   },
@@ -74,7 +74,7 @@ export const features: Feature[] = [
     id: 'export',
     group: 'billing',
     icon: 'download',
-    status: 'planned',
+    status: 'live',
     title: 'Excel export',
     body: 'Download your bills as an Excel sheet. Export stays free on every plan.',
   },
@@ -108,7 +108,7 @@ export const features: Feature[] = [
     id: 'non-gst',
     group: 'gst',
     icon: 'check',
-    status: 'planned',
+    status: 'live',
     title: 'GST or non-GST per item',
     body: 'Mark any item non-GST. One bill can be GST, non-GST or mixed. If no item has GST, the bill shows no tax details.',
   },
@@ -126,7 +126,7 @@ export const features: Feature[] = [
     id: 'photos',
     group: 'photos',
     icon: 'camera',
-    status: 'planned',
+    status: 'live',
     title: 'Up to 3 item photos per bill',
     body: 'Add photos of what the customer bought. The customer sees exactly what they bought, so there is no “which item?” argument later.',
   },
@@ -136,7 +136,7 @@ export const features: Feature[] = [
     id: 'logo',
     group: 'brand',
     icon: 'brush',
-    status: 'planned',
+    status: 'live',
     title: 'Your logo, colours and bill designs',
     body: 'Make bills look like your shop. Pro plan.',
   },
@@ -144,7 +144,7 @@ export const features: Feature[] = [
     id: 'upi',
     group: 'brand',
     icon: 'hash',
-    status: 'planned',
+    status: 'live',
     title: 'UPI QR on the bill',
     body: 'A UPI QR with the exact bill amount, so customers can pay with any UPI app. WBill never touches the money. Pro plan.',
   },
@@ -152,7 +152,7 @@ export const features: Feature[] = [
     id: 'branded-page',
     group: 'brand',
     icon: 'document',
-    status: 'planned',
+    status: 'live',
     title: 'Branded bill page',
     body: 'Bill links open on a page with your shop’s name and logo. Pro plan.',
   },

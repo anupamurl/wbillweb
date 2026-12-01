@@ -47,8 +47,8 @@ export default function CustomerExperience() {
 
           <div className="wb-reveal mt-8 rounded-2xl border border-dashed border-line-strong p-5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-ink">Coming soon for customers</p>
-              <StatusTag status="planned" />
+              <p className="text-sm font-semibold text-ink">Also on the bill</p>
+              <StatusTag status="live" />
             </div>
             <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
               {planned.map((item) => (

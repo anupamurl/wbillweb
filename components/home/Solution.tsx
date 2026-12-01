@@ -5,10 +5,10 @@ import { SectionIntro, StatusTag, type Availability } from '@/components/landing
 const rows: Array<{ problem: string; solution: string; status: Availability }> = [
   { problem: 'Paper bills cost money and get lost', solution: 'Unlimited free digital bills, saved and searchable', status: 'live' },
   { problem: 'Customers lose bills', solution: 'The bill goes to the customer’s WhatsApp. You can resend it any time', status: 'live' },
-  { problem: '“Which item?” disputes', solution: 'Up to 3 item photos on the bill', status: 'planned' },
+  { problem: '“Which item?” disputes', solution: 'Up to 3 item photos on the bill', status: 'live' },
   { problem: 'Item and GST setup takes time', solution: 'Pick your business type. Item names and GST % are suggested while you type', status: 'live' },
   { problem: 'Billing apps are too complex', solution: 'Only billing and sharing. Simple screens, nothing extra to learn', status: 'live' },
-  { problem: 'Plain bills look informal', solution: 'Your logo, colours, bill designs and a UPI QR on the bill', status: 'planned' },
+  { problem: 'Plain bills look informal', solution: 'Your logo, colours, bill designs and a UPI QR on the bill', status: 'live' },
 ];
 
 export default function Solution() {

@@ -18,7 +18,7 @@ export default function PhotoBills({ headingLevel = 'h2' }: { headingLevel?: 'h2
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <Eyebrow className="wb-reveal">Item photos</Eyebrow>
-            <StatusTag status="planned" />
+            <StatusTag status="live" />
           </div>
           <Heading id="photos-title" className="wb-reveal wb-h2 mt-5 text-ink" style={delay(60)}>
             No more “which item?” arguments.
@@ -36,13 +36,13 @@ export default function PhotoBills({ headingLevel = 'h2' }: { headingLevel?: 'h2
             ))}
           </ul>
           <p className="mt-8 text-sm text-ink-faint">
-            Item photos are coming soon. Please don’t photograph customers or their documents.
+            Location data is removed before upload. Please don’t photograph customers or their documents.
           </p>
         </div>
 
         <div className="wb-reveal mx-auto w-full max-w-sm" style={delay(120)}>
           <InvoiceSheet photos className="wb-shadow-lg rotate-[1.5deg]" />
-          <p className="mt-6 text-center text-xs text-ink-faint">Mockup with demo data and sample drawings.</p>
+          <p className="mt-6 text-center text-xs text-ink-faint">Mockup with demo data. Sample drawings stand in for real photos.</p>
         </div>
       </div>
     </section>

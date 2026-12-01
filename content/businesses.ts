@@ -166,7 +166,7 @@ export const businesses: Business[] = [
         { title: 'IMEI and serial number on the bill', body: 'Write the IMEI or serial number in the item name and it is printed on the bill.' },
         { title: 'Repairs and installation', body: 'Add a repair, installation or setup charge as its own line, next to the product.' },
         { title: 'Find any old bill in seconds', body: 'Search by the customer’s name and every bill you have given them is there, with the PDF one tap away.' },
-        { title: 'Item photos — coming soon', body: 'Add up to 3 photos of the phone to the bill — model, colour and condition — so a warranty claim never turns into a “which phone?” argument.' },
+        { title: 'Item photos on the bill', body: 'Add up to 3 photos of the phone to the bill — model, colour and condition — so a warranty claim never turns into a “which phone?” argument.' },
       ],
       faq: [
         { question: 'Can I put the IMEI number on the bill?', answer: 'Yes. Write it in the item description and it appears on the PDF bill. Separate IMEI and serial fields are planned.' },
@@ -185,7 +185,7 @@ export const businesses: Business[] = [
     page: {
       title: 'Clothing Shop Billing App — Size and Colour on WhatsApp Bills',
       description:
-        'Billing app for garment, saree and footwear shops. Add size and colour on each line, write your exchange rule and send the bill on WhatsApp. Item photos coming soon.',
+        'Billing app for garment, saree and footwear shops. Add size and colour on each line, add item photos, write your exchange rule and send the bill on WhatsApp.',
       h1: 'Billing app for clothing and footwear shops',
       hinglish: 'Size aur colour — sab bill pe, seedha WhatsApp pe.',
       intro:
@@ -204,7 +204,7 @@ export const businesses: Business[] = [
       },
       billNeeds: [
         { title: 'Size and colour on each line', body: 'Write the size and colour in the item description, so the bill matches what the customer took home.' },
-        { title: 'Item photos — coming soon', body: 'Add up to 3 photos of what the customer bought, so an exchange never turns into a “which design?” argument.' },
+        { title: 'Item photos on the bill', body: 'Add up to 3 photos of what the customer bought, so an exchange never turns into a “which design?” argument.' },
         { title: 'Exchange rule on the bill', body: 'Write your exchange or return rule in the bill note. It goes with every PDF.' },
         { title: 'Bill always findable', body: 'When the customer comes back to exchange, search their name and the bill is there.' },
       ],

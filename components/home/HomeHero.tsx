@@ -59,8 +59,8 @@ export default function HomeHero() {
         </div>
 
         <p className="mx-auto mt-16 max-w-2xl text-center text-xs leading-relaxed text-ink-faint lg:mt-24">
-          Product screens are mockups with demo data. Billing and WhatsApp sharing work today on the web; item
-          photos on bills are coming soon. The WBill mobile app is coming to Google Play and the App Store.
+          Product screens are mockups with demo data. Everything shown works today on the web. The WBill mobile app is
+          coming to Google Play and the App Store.
         </p>
       </div>
     </section>

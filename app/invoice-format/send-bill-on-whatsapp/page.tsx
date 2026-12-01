@@ -31,7 +31,7 @@ const steps = [
   },
   {
     title: 'Tap Share on WhatsApp',
-    body: 'In the WBill app, tap Share on WhatsApp and pick the chat. On the website, tap Share to send the PDF, or tap WhatsApp to open a chat with the customer with the bill details typed in.',
+    body: 'In the WBill app, tap Share on WhatsApp and pick the chat. On the website, tap Share to send the PDF, or tap WhatsApp to open a chat with the customer — the message already has the bill link in it.',
   },
   {
     title: 'Press send',
@@ -66,7 +66,7 @@ const faq: FaqItem[] = [
   {
     question: 'Can I add photos of the item to the bill?',
     answer:
-      'Item photos on WBill bills are coming soon — up to 3 photos per bill, shown in the PDF, so the customer sees exactly what they bought.',
+      'Yes. Add up to 3 photos per bill in WBill. They show in the PDF and the bill link, so the customer sees exactly what they bought.',
   },
 ];
 

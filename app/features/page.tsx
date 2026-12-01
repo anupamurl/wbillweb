@@ -12,7 +12,7 @@ import { site } from '@/lib/site';
 export const metadata: Metadata = {
   title: 'Features – Digital Bills, GST and Item Photos',
   description:
-    'Everything WBill does, with honest status labels: free unlimited bills, GST suggestions for your business type, sharing on WhatsApp, and item photos on bills (coming soon).',
+    'Everything WBill does: free unlimited bills, GST suggestions for your business type, item photos on bills, bill links, UPI QR and your own bill design.',
   alternates: { canonical: `${brand.url}/features/` },
   openGraph: { title: `Features | ${site.name}`, url: `${brand.url}/features/` },
 };
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 const gstPoints = [
   'After sign-up, pick your business type. WBill suggests item names with a GST %.',
   'Every rate is a suggestion you can edit. Accept it or change it.',
-  'One bill can be GST, non-GST or mixed. (Marking a single item non-GST is coming soon.)',
+  'Any item can be marked non-GST. One bill can be GST, non-GST or mixed.',
   'If any item has GST, the bill shows your GSTIN and the tax breakup — CGST and SGST.',
   'If no item has GST, the bill shows no tax details.',
   'We update the suggested rates whenever GST rates change.',

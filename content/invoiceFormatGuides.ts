@@ -111,7 +111,7 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       {
         question: 'Can I add photos of the item to the bill?',
         answer:
-          'With WBill, item photos are coming soon: up to 3 photos per bill, so the customer sees exactly what they bought. Free shops will get 1 photo per bill and 20 photo bills a month.',
+          'Yes. With WBill you can add up to 3 photos per bill, so the customer sees exactly what they bought. Free shops get 1 photo per bill and 20 photo bills a month.',
       },
     ],
   },

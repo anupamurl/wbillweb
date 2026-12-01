@@ -97,17 +97,17 @@ const steps: Step[] = [
   {
     title: 'Create the bill',
     body: 'Pick items and quantities. The total is worked out for you. Add up to 3 photos of the items.',
-    detail: 'Bills: available now. Item photos: coming soon.',
+    detail: 'Available now.',
     visual: (
-      <PhoneFrame label="A saved bill with item photos (coming soon)" className="w-full">
+      <PhoneFrame label="A saved bill with item photos" className="w-full">
         <AppBillScreen photos />
       </PhoneFrame>
     ),
   },
   {
     title: 'Share from your phone',
-    body: 'Send the bill as a PDF on WhatsApp, SMS or any app. The customer needs no app or account.',
-    detail: 'PDF: available now. Bill link: coming soon.',
+    body: 'Send the bill as a PDF or a bill link on WhatsApp, SMS or any app. The customer needs no app or account.',
+    detail: 'Available now.',
     visual: (
       <PhoneFrame label="The customer receives the bill on WhatsApp" className="w-full">
         <ChatScreen animate />

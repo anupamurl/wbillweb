@@ -259,7 +259,7 @@ export function ChatScreen({ animate = false }: { animate?: boolean }) {
 }
 
 /* ------------------------------------------------------------------ *
- * Item photos (coming soon) — drawn illustrations, never real photos
+ * Item photos — drawn illustrations, never real photos
  * ------------------------------------------------------------------ */
 
 const samplePhotos = [
@@ -299,14 +299,14 @@ const samplePhotos = [
 
 /**
  * Up to 3 item photos on a bill. A planned feature, so the strip always
- * carries a "Coming soon · sample" label and uses drawings, not photos.
+ * carries a "Sample" label and uses drawings, not photos.
  */
 export function PhotoStrip({ count = 3, className = '' }: { count?: 1 | 2 | 3; className?: string }) {
   return (
     <div className={className}>
       <div className="flex items-center justify-between gap-2">
         <p className="text-[0.6em] font-medium uppercase tracking-[0.08em] text-ink-faint">Item photos</p>
-        <span className="rounded-full bg-canvas-deep px-[0.6em] py-[0.15em] text-[0.55em] font-medium text-ink-soft">Coming soon · sample</span>
+        <span className="rounded-full bg-canvas-deep px-[0.6em] py-[0.15em] text-[0.55em] font-medium text-ink-soft">Sample</span>
       </div>
       <ul className="mt-[0.5em] grid grid-cols-3 gap-[0.4em]">
         {samplePhotos.slice(0, count).map((photo) => (

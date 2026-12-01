@@ -9,11 +9,11 @@ export const site = {
   name: 'WBill',
   /** Full brand name, as the business plan states it. */
   fullName: 'WBill – Digital Billing App',
-  defaultTitle: 'WBill – Digital Billing App | Free Bill Book App for Shops',
+  defaultTitle: 'WBill – Digital Billing App | Free Bills with Item Photos',
   /** Names search engines and AI assistants should treat as this brand. */
   alternateNames: ['WBill – Digital Billing App', 'WBill - Digital Billing App', 'wbill', 'W Bill', 'wbill.app'],
   description:
-    'WBill is a free billing app for small shops. Make digital bills in seconds and share them on WhatsApp from your phone. Unlimited bills, free. Item photos on bills coming soon.',
+    'WBill is a free billing app for small shops. Make digital bills in seconds and share them on WhatsApp from your phone. Add item photos, a UPI QR and your logo. Unlimited bills, free.',
   tagline: 'Bills with photos. Customer sees exactly what they bought.',
   email: brand.email,
   url: brand.url,

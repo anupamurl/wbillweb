@@ -48,8 +48,8 @@ export default function AboutPage() {
           </h1>
           <p className="wb-in wb-lead mt-8 max-w-2xl" style={delay(120)}>
             Every day, small shops write bills on paper that fades, tears or gets lost. WBill – Digital Billing App
-            gives every shop free digital bills, shared from its own phone — with item photos coming soon, so the
-            customer sees exactly what they bought.
+            gives every shop free digital bills, shared from its own phone — with item photos, so the customer sees
+            exactly what they bought.
           </p>
         </div>
       </section>

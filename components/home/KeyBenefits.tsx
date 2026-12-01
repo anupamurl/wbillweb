@@ -8,7 +8,7 @@ const benefits: Array<{ icon: IconName; title: string; body: string; status: Ava
     icon: 'camera',
     title: 'Item photos on the bill',
     body: 'Up to 3 photos of what was sold. The customer sees exactly what they bought.',
-    status: 'planned',
+    status: 'live',
     href: '/features/#photos',
   },
   {
