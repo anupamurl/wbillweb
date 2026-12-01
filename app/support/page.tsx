@@ -6,19 +6,21 @@ import Icon from '@/components/Icon';
 import { Eyebrow } from '@/components/landing/primitives';
 import { supportFaq } from '@/content/supportFaq';
 import { brand } from '@/lib/brand';
+import { site } from '@/lib/site';
 import { delay } from '@/lib/motion';
 
 export const metadata: Metadata = {
   title: 'Support',
   description:
-    'Get help with WBill. Email support@wbill.app and we reply within one business day, or find answers to the questions we get asked most.',
+    'Get help with WBill. WhatsApp support 10 am – 7 pm, email support@wbill.app, and a reply within 24 hours. Answers to common questions about bills, GST and your data.',
   alternates: { canonical: `${brand.url}/support/` },
 };
 
 const topics = [
-  { title: 'Signing in', body: 'OTP codes, Google sign-in and linking both to one account.' },
-  { title: 'Bills and records', body: 'Creating bills, finding past bills and customer history.' },
-  { title: 'Your data', body: 'Exporting, correcting or deleting your business data.' },
+  { title: 'Signing in', body: 'OTP codes and getting into your account.' },
+  { title: 'Bills and sharing', body: 'Making bills, sharing on WhatsApp, finding and resending old bills.' },
+  { title: 'GST and items', body: 'Business type, item suggestions and GST rates.' },
+  { title: 'Your data', body: 'Exporting, correcting or deleting your data.' },
 ];
 
 export default function SupportPage() {
@@ -30,21 +32,37 @@ export default function SupportPage() {
           How can we help?
         </h1>
         <p className="wb-in wb-lead mt-6 max-w-xl" style={delay(120)}>
-          Something not working, a question about your bills, or a request about your data? Write to us and a person
-          will reply.
+          Something not working, a question about your bills, or a request about your data? Message us and a person
+          will reply within 24 hours.
         </p>
 
         <div className="wb-in mt-14 grid gap-4 lg:grid-cols-[1.2fr_1fr]" style={delay(180)}>
           <div className="flex flex-col justify-between gap-10 rounded-[1.75rem] bg-ink p-8 text-canvas sm:p-10">
             <div>
-              <p className="text-sm text-canvas/60">Email support</p>
-              <p className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{brand.email}</p>
-              <p className="mt-3 text-sm text-canvas/60">We reply within one business day, Monday to Friday.</p>
+              <p className="text-sm text-canvas/60">WhatsApp support</p>
+              <p className="mt-2 text-2xl font-semibold tracking-[-0.03em] sm:text-3xl">{site.supportHours}</p>
+              <p className="mt-3 text-sm text-canvas/70">{site.supportReply} You can also email {brand.email}.</p>
             </div>
-            <a href={`mailto:${brand.email}`} className="wb-btn wb-btn-lg group self-start bg-canvas text-ink hover:bg-canvas/90">
-              Write to us
-              <Icon name="arrow" className="wb-arrow h-4 w-4" />
-            </a>
+            <div className="flex flex-col gap-3 sm:flex-row">
+              {site.whatsapp && (
+                <a
+                  href={`https://wa.me/${site.whatsapp}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="wb-btn wb-btn-lg group bg-canvas text-ink hover:bg-canvas/90"
+                >
+                  <Icon name="chat" className="h-4 w-4" />
+                  Chat on WhatsApp
+                </a>
+              )}
+              <a
+                href={`mailto:${brand.email}`}
+                className={`wb-btn wb-btn-lg group ${site.whatsapp ? 'text-canvas/80 hover:text-canvas' : 'bg-canvas text-ink hover:bg-canvas/90'}`}
+              >
+                Email us
+                <Icon name="arrow" className="wb-arrow h-4 w-4" />
+              </a>
+            </div>
           </div>
           <ul className="grid gap-px overflow-hidden rounded-[1.75rem] border border-line bg-line">
             {topics.map((topic) => (
@@ -65,6 +83,12 @@ export default function SupportPage() {
               Common questions
             </h2>
             <ul className="mt-8 space-y-3 text-sm">
+              <li>
+                <Link href="/#faq" className="group inline-flex items-center gap-1.5 text-ink">
+                  <span className="wb-link">Product FAQ</span>
+                  <Icon name="arrow" className="wb-arrow h-3.5 w-3.5" />
+                </Link>
+              </li>
               <li>
                 <Link href="/privacy/" className="group inline-flex items-center gap-1.5 text-ink">
                   <span className="wb-link">Privacy policy</span>

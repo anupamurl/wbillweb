@@ -8,30 +8,31 @@ import { delay } from '@/lib/motion';
 const stages = [
   {
     id: 'paper',
-    label: 'Paper receipt',
-    title: 'Printed at checkout.',
-    body: 'Thermal paper fades within months. It gets folded, lost or thrown away — and with it, the record of the purchase.',
+    label: 'Paper bill',
+    title: 'Written by hand. Easy to lose.',
+    body: 'Paper bill books cost money. Bills fade, tear and get lost — and you cannot search them.',
   },
   {
     id: 'digital',
     label: 'Digital bill',
-    title: 'The same purchase, made digital.',
-    body: 'A clear, itemised bill with the business name, bill number, date and total — shared with the customer instantly.',
+    title: 'The same sale, as a digital bill.',
+    body: 'A clear bill with your shop name, bill number, date, items and total — sent to the customer’s WhatsApp.',
   },
   {
     id: 'record',
-    label: 'Purchase record',
-    title: 'Part of an organised record.',
-    body: 'Every bill joins the customer’s purchase history, so the business can find any purchase in seconds.',
+    label: 'Saved',
+    title: 'Saved. Found again in seconds.',
+    body: 'Every bill is saved under the customer. Search by name, date or amount and resend it any time.',
   },
 ] as const;
 
-const benefits = [
-  { title: 'No more searching', body: 'No more digging through drawers of old paper bills.' },
-  { title: 'Always accessible', body: 'Purchase records that stay readable and easy to find.' },
-  { title: 'Shared in a tap', body: 'Digital bills sent straight to the customer.' },
-  { title: 'A better experience', body: 'A bill customers can keep, forward or print.' },
-  { title: 'Organised records', body: 'Every bill numbered, dated and filed automatically.' },
+/** The problems small shops face with paper bills, from the business plan (section 3). */
+const problems = [
+  { title: 'Paper costs money', body: 'Bill books cost money, get lost, fade and cannot be searched.' },
+  { title: 'Customers lose bills', body: 'So returns and warranty claims turn into arguments.' },
+  { title: '“Which item?” fights', body: 'Wrong model, colour, size or condition — no proof either way.' },
+  { title: 'Setup takes time', body: 'Typing every item and finding its GST rate is slow.' },
+  { title: 'Apps are too heavy', body: 'Most billing apps push accounting and stock a small shop does not want.' },
 ];
 
 const AUTO_MS = 4200;
@@ -93,18 +94,18 @@ export default function PaperToDigital() {
       <div className="wb-container">
         <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-20">
           <div>
-            <Eyebrow className="wb-reveal">From paper to digital</Eyebrow>
+            <Eyebrow className="wb-reveal">The problem</Eyebrow>
             <h2 id="ptd-title" className="wb-reveal wb-h2 mt-5 text-ink" style={delay(60)}>
-              Paper bills fade. Digital records stay.
+              Paper bills fade. Digital bills stay.
             </h2>
             <p className="wb-reveal wb-lead mt-6 max-w-lg" style={delay(120)}>
-              A bill is the only proof of a purchase. WBill turns it into something that lasts — for the business
-              that issues it and the customer who keeps it.
+              A bill is the only proof of a sale. On paper it is easy to lose — and when a customer comes back, nobody
+              can prove what was sold.
             </p>
 
             <div
               role="tablist"
-              aria-label="Stages of a purchase record"
+              aria-label="From paper bill to digital bill"
               onKeyDown={onKeyDown}
               className="wb-reveal mt-10 inline-flex rounded-full border border-line-strong bg-surface p-1"
               style={delay(180)}
@@ -200,12 +201,13 @@ export default function PaperToDigital() {
         </div>
 
         <div className="mt-20 border-t border-line-strong pt-10">
+          <h3 className="sr-only">Problems with paper bills</h3>
           <ul className="grid gap-8 sm:grid-cols-2 lg:grid-cols-5 lg:gap-6">
-            {benefits.map((benefit, index) => (
-              <li key={benefit.title} className="wb-reveal" style={delay(index * 60)}>
+            {problems.map((problem, index) => (
+              <li key={problem.title} className="wb-reveal" style={delay(index * 60)}>
                 <p className="font-mono text-xs text-ink-faint">0{index + 1}</p>
-                <p className="mt-3 font-semibold tracking-[-0.01em] text-ink">{benefit.title}</p>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{benefit.body}</p>
+                <p className="mt-3 font-semibold tracking-[-0.01em] text-ink">{problem.title}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-ink-soft">{problem.body}</p>
               </li>
             ))}
           </ul>

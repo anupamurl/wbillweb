@@ -1,3 +1,9 @@
+/*
+ * LEGAL REVIEW NEEDED: To be reviewed by a lawyer before launch (business
+ * plan, sections 16 and 17). The GST and pricing wording follows the plan
+ * (v1.0, 1 Dec 2026). Pricing terms must be finalised before Pro payments
+ * go live (refunds via Google Play's process; goodwill refunds within 7 days).
+ */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalPage from '@/components/LegalPage';
@@ -7,7 +13,7 @@ import { POLICY_DATE } from '@/lib/legal';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
-  description: 'The terms that govern your use of WBill.',
+  description: 'The terms for using WBill – Digital Billing App, including plans, GST responsibility and your data.',
   alternates: { canonical: `${brand.url}/terms/` },
 };
 
@@ -26,10 +32,26 @@ export default function TermsPage() {
       <section>
         <h2>Description of the service</h2>
         <p>
-          WBill is a digital billing and purchase-record platform. It lets you create bills, keep
-          customer and purchase records, and — in the WBill mobile app — share bills with your
-          customers on WhatsApp. Features described as &ldquo;coming soon&rdquo; or &ldquo;planned&rdquo; on
-          our website are not part of the service until they are released.
+          WBill – Digital Billing App lets shops create digital bills, share them with customers from their own
+          phone (for example on WhatsApp), and find and resend them later. WBill is a billing and sharing tool only.
+          It is not accounting, tax-filing, inventory or payment software. WBill never handles money and never sends
+          messages on your behalf. Features described as &ldquo;coming soon&rdquo; or &ldquo;coming later&rdquo; on our
+          website are not part of the service until they are released.
+        </p>
+      </section>
+
+      <section>
+        <h2>GST and tax responsibility</h2>
+        <p>
+          WBill suggests item names and GST rates based on the business type you choose. Suggested GST rates are
+          suggestions only. You can change any rate, and you can bill items with or without GST.
+        </p>
+        <p>
+          <strong>The shop is responsible for its GST rates and filings.</strong> Before you issue a bill, check that
+          each rate, your GSTIN and every other detail is correct for your business. WBill does not give tax advice,
+          does not file returns, and does not guarantee that any bill meets the requirements of GST law for your
+          business. We update the suggested rates when GST rates change, but we cannot promise they are always
+          complete or current.
         </p>
       </section>
 
@@ -37,9 +59,10 @@ export default function TermsPage() {
         <h2>Plans and pricing</h2>
         <p>
           WBill offers a Free plan and paid plans, described on our{' '}
-          <Link href="/pricing/">pricing page</Link>. Paid billing is not live yet, so no plan is
-          currently charged. Before any charge applies to your account, we&rsquo;ll tell you in advance,
-          with the price and what it covers.
+          <Link href="/pricing/">pricing page</Link>. Billing, search and export stay free, and your bills are
+          never locked: if a paid plan ends, your account moves to Free and your old bills keep their photos.
+          Payments are not live yet, so no plan is currently charged. Before any charge applies to your
+          account, we&rsquo;ll tell you in advance, with the price and what it covers.
         </p>
       </section>
 
@@ -109,7 +132,8 @@ export default function TermsPage() {
         <p>
           To the extent permitted by law, WBill is not liable for indirect, incidental, or
           consequential damages arising from your use of the service, including disputes with your
-          own customers over billed amounts.
+          own customers over billed amounts, and any tax, interest or penalty arising from GST rates or
+          details on bills you issue.
         </p>
       </section>
 

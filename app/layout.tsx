@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(brand.url),
   title: { default: site.defaultTitle, template: `%s | ${site.name}` },
   description: site.description,
-  applicationName: site.name,
+  applicationName: site.fullName,
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 } },
   icons: {
     icon: [
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     locale: 'en_IN',
     title: site.defaultTitle,
     description: site.description,
-    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'WBill — digital bills and purchase records' }],
+    images: [{ url: '/og-image.png', width: 1200, height: 630, alt: 'WBill – Digital Billing App: bills with photos' }],
   },
   twitter: {
     card: 'summary_large_image',

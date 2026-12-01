@@ -92,7 +92,7 @@ function AppBar({ title, trailing }: { title: string; trailing?: ReactNode }) {
 }
 
 /** The bill detail screen in the WBill app, after "Save bill". */
-export function AppBillScreen() {
+export function AppBillScreen({ photos = false }: { photos?: boolean }) {
   return (
     <div className="flex h-full flex-col bg-canvas">
       <AppBar title={demoBill.number} trailing={<DemoBadge />} />
@@ -124,6 +124,7 @@ export function AppBillScreen() {
           <span className="text-[0.7em] font-semibold text-ink">Total</span>
           <span className="text-[0.95em] font-semibold text-ink tabular">{inr(demoBill.total, true)}</span>
         </div>
+        {photos && <PhotoStrip className="mt-3 border-t border-line pt-2.5" />}
       </div>
       <div className="space-y-2 p-3">
         <MockButton icon="chat">Share on WhatsApp</MockButton>
@@ -257,8 +258,71 @@ export function ChatScreen({ animate = false }: { animate?: boolean }) {
   );
 }
 
+/* ------------------------------------------------------------------ *
+ * Item photos (coming soon) — drawn illustrations, never real photos
+ * ------------------------------------------------------------------ */
+
+const samplePhotos = [
+  {
+    label: 'Ceramic dinner set',
+    bg: 'linear-gradient(145deg,#E9E4DA,#D6CFC2)',
+    art: (
+      <>
+        <circle cx="24" cy="26" r="15" fill="#FBFAF7" stroke="#B9B1A3" strokeWidth="1.5" />
+        <circle cx="24" cy="26" r="9" fill="none" stroke="#C9C1B3" strokeWidth="1.2" />
+      </>
+    ),
+  },
+  {
+    label: 'Cotton bath towel',
+    bg: 'linear-gradient(145deg,#D9E6EC,#BFD3DD)',
+    art: (
+      <>
+        <rect x="9" y="14" width="30" height="22" rx="3" fill="#5B8FA8" />
+        <rect x="9" y="30" width="30" height="3" fill="#E7F0F4" />
+        <rect x="9" y="17" width="30" height="2" fill="#E7F0F4" opacity="0.7" />
+      </>
+    ),
+  },
+  {
+    label: 'Gift wrapping',
+    bg: 'linear-gradient(145deg,#F1E1DF,#E3C6C2)',
+    art: (
+      <>
+        <rect x="11" y="18" width="26" height="20" rx="2" fill="#B5544C" />
+        <rect x="22" y="18" width="4" height="20" fill="#F4D9A8" />
+        <path d="M24 18c-4-6-10-5-8 0M24 18c4-6 10-5 8 0" fill="none" stroke="#F4D9A8" strokeWidth="2" />
+      </>
+    ),
+  },
+];
+
+/**
+ * Up to 3 item photos on a bill. A planned feature, so the strip always
+ * carries a "Coming soon · sample" label and uses drawings, not photos.
+ */
+export function PhotoStrip({ count = 3, className = '' }: { count?: 1 | 2 | 3; className?: string }) {
+  return (
+    <div className={className}>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[0.6em] font-medium uppercase tracking-[0.08em] text-ink-faint">Item photos</p>
+        <span className="rounded-full bg-canvas-deep px-[0.6em] py-[0.15em] text-[0.55em] font-medium text-ink-soft">Coming soon · sample</span>
+      </div>
+      <ul className="mt-[0.5em] grid grid-cols-3 gap-[0.4em]">
+        {samplePhotos.slice(0, count).map((photo) => (
+          <li key={photo.label} className="overflow-hidden rounded-[0.5em] border border-line" style={{ background: photo.bg }}>
+            <svg viewBox="0 0 48 48" className="block aspect-square w-full" role="img" aria-label={`Sample drawing: ${photo.label}`}>
+              {photo.art}
+            </svg>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 /** The generated PDF bill, as the customer opens it. */
-export function InvoiceSheet({ className = '' }: { className?: string }) {
+export function InvoiceSheet({ className = '', photos = false }: { className?: string; photos?: boolean }) {
   return (
     <div className={`rounded-2xl border border-line bg-surface p-5 text-ink sm:p-6 ${className}`}>
       <div className="flex items-start justify-between gap-4">
@@ -306,6 +370,7 @@ export function InvoiceSheet({ className = '' }: { className?: string }) {
         <span className="text-[0.75em] font-semibold">Total</span>
         <span className="text-lg font-semibold tracking-[-0.02em] tabular">{inr(demoBill.total, true)}</span>
       </div>
+      {photos && <PhotoStrip className="mt-4 border-t border-line pt-3 text-[0.95em]" />}
       <p className="mt-5 text-center text-[0.68em] text-ink-soft">Thank you for your purchase!</p>
       <p className="mt-1 flex items-center justify-center gap-1.5 text-[0.6em] text-ink-faint">
         <WbillMark size={11} /> Made with WBill · wbill.app

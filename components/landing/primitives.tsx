@@ -5,20 +5,23 @@ import { delay } from '@/lib/motion';
  * Availability of a capability, stated plainly wherever it is shown.
  * "live"    — available now, on the web dashboard.
  * "app"     — built into the WBill mobile app (coming to the App Store and Google Play).
- * "planned" — on the roadmap, not built yet.
+ * "planned" — coming soon: in the next build phase, not built yet.
+ * "later"   — coming later: after the next phase.
  */
-export type Availability = 'live' | 'app' | 'planned';
+export type Availability = 'live' | 'app' | 'planned' | 'later';
 
 const tagStyles: Record<Availability, string> = {
   live: 'text-success',
   app: 'text-primary',
-  planned: 'text-ink-faint',
+  planned: 'text-primary',
+  later: 'text-ink-faint',
 };
 
 export const availabilityLabel: Record<Availability, string> = {
   live: 'Available now',
   app: 'In the mobile app',
-  planned: 'Planned',
+  planned: 'Coming soon',
+  later: 'Coming later',
 };
 
 export function StatusTag({ status, className = '' }: { status: Availability; className?: string }) {

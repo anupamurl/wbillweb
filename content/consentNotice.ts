@@ -73,7 +73,7 @@ export const consentNotice: Record<ConsentLanguage, ConsentCopy> = {
     error: 'We could not save your choice. Check your connection and try again.',
     withdrawnTitle: 'You have withdrawn your consent',
     withdrawnBody:
-      'WBill has stopped using your data for this account. You can give consent again below to carry on. To close the account without doing that, use the link to your rights and we will handle it by email.',
+      'WBill has stopped using your data for this account. You can give consent again below to carry on. To close the account without doing that, send a request through the link to your rights and we will complete it.',
   },
   hi: {
     languageName: 'हिन्दी',
@@ -115,6 +115,6 @@ export const consentNotice: Record<ConsentLanguage, ConsentCopy> = {
     error: 'आपकी पसंद सहेजी नहीं जा सकी। अपना इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।',
     withdrawnTitle: 'आपने अपनी सहमति वापस ले ली है',
     withdrawnBody:
-      'WBill ने इस खाते के लिए आपकी जानकारी का उपयोग बंद कर दिया है। जारी रखने के लिए नीचे फिर से सहमति दें। इसके बिना खाता बंद करने के लिए अधिकारों वाले लिंक का उपयोग करें, हम ईमेल से इसे पूरा करेंगे।',
+      'WBill ने इस खाते के लिए आपकी जानकारी का उपयोग बंद कर दिया है। जारी रखने के लिए नीचे फिर से सहमति दें। इसके बिना खाता बंद करने के लिए अधिकारों वाले लिंक से अनुरोध भेजें, हम उसे पूरा करेंगे।',
   },
 };

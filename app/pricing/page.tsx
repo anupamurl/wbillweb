@@ -7,11 +7,12 @@ import { Eyebrow } from '@/components/landing/primitives';
 import { ComparisonTable, PlanCards, PricingNote } from '@/components/pricing/PricingPlans';
 import { brand } from '@/lib/brand';
 import { site } from '@/lib/site';
+import { priceSummary } from '@/content/pricing';
 import { delay } from '@/lib/motion';
 
 export const metadata: Metadata = {
   title: 'Pricing',
-  description: 'WBill is free to get started. Compare the Free, Starter, Business and Pro plans and see what each one includes.',
+  description: 'WBill pricing: free unlimited bills for every shop. Pro is ₹999/year (₹83/month) or ₹99/month, now in free early access. Compare Free, Pro and Business.',
   alternates: { canonical: `${brand.url}/pricing/` },
   openGraph: { title: `Pricing | ${site.name}`, url: `${brand.url}/pricing/` },
 };
@@ -19,23 +20,32 @@ export const metadata: Metadata = {
 const pricingFaq: FaqItem[] = [
   {
     question: 'Is the Free plan really free?',
-    answer: 'Yes. The Free plan costs nothing and needs no card. It includes digital bills, automatic bill numbers and customer records.',
+    answer: 'Yes. Free costs ₹0, needs no card and has no bill limit. Make as many bills as you want, search them and resend them.',
   },
   {
-    question: 'Will I be charged for a paid plan?',
-    answer: 'Not yet. Paid billing isn’t live, so no plan is charged today. We’ll tell you clearly, in advance, before anything is ever charged.',
+    question: 'What does Pro cost?',
+    answer: priceSummary,
   },
   {
-    question: 'What does “In the mobile app” mean?',
-    answer: 'These features — PDF bills and WhatsApp sharing — are built into the WBill mobile app, which is coming to the App Store and Google Play. The web dashboard covers billing, customer records and insights today.',
+    question: 'Will I be charged for Pro now?',
+    answer:
+      'No. Payments are not live yet, so Pro is early access and free for now. When payments open, early-access shops get 14 days’ notice and new shops get a 30-day free trial. Nothing is charged without telling you first.',
+  },
+  {
+    question: 'What happens if I stop paying for Pro?',
+    answer: 'Your shop moves back to Free. Billing, search and export stay free, and your old bills keep their photos. Your bills are never locked.',
   },
   {
     question: 'What does “Coming soon” mean?',
-    answer: 'These features are planned but not built yet. They are listed so you can see where WBill is heading; they aren’t part of any plan until they are released.',
+    answer: 'The feature is planned but not built yet. We show it so you know where WBill is going. It is not part of any plan until it is released.',
+  },
+  {
+    question: 'When does the Business plan start?',
+    answer: 'Later. The Business plan, for shops with more staff or branches, comes after Pro is running well. Until then, Pro covers up to 3 phones per shop.',
   },
   {
     question: 'Do my customers pay anything?',
-    answer: 'No. Receiving bills from you is always free for your customers, and they don’t need a WBill account.',
+    answer: 'No. Getting bills from you is always free for your customers, and they do not need a WBill account.',
   },
 ];
 
@@ -47,11 +57,11 @@ export default function PricingPage() {
         <div className="wb-container relative pb-20 pt-20 text-center sm:pt-28">
           <Eyebrow className="wb-in justify-center">Pricing</Eyebrow>
           <h1 className="wb-in wb-hero-title mx-auto mt-6 max-w-4xl text-ink" style={delay(60)}>
-            Simple plans. Start free.
+            Free billing. Pro when you want more.
           </h1>
           <p className="wb-in wb-lead mx-auto mt-6 max-w-xl" style={delay(120)}>
-            Everything you need to move off paper is free. Paid plans add insight and, as they arrive, records
-            beyond the bill.
+            Unlimited bills are free for every shop. Pro adds item photos, your logo and a UPI QR on the bill — and
+            right now it is free in early access.
           </p>
           <div className="mt-16 text-left">
             <PlanCards headingLevel="h2" />
@@ -75,11 +85,7 @@ export default function PricingPage() {
                 <dd>Available now</dd>
               </div>
               <div className="flex items-center gap-2">
-                <dt><span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[0.65rem] font-medium text-primary">App</span></dt>
-                <dd>In the mobile app (coming soon)</dd>
-              </div>
-              <div className="flex items-center gap-2">
-                <dt><span className="rounded-full bg-canvas-deep px-1.5 py-0.5 text-[0.65rem] font-medium text-ink-soft">Soon</span></dt>
+                <dt><span className="rounded-full bg-canvas-deep px-1.5 py-0.5 text-[0.65rem] font-medium text-ink-soft">Coming soon</span></dt>
                 <dd>Planned, not built yet</dd>
               </div>
             </dl>

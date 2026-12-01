@@ -14,8 +14,8 @@ Existing users are asked for consent the next time they open WBill.
 
 ## 2. Fill in who answers for WBill
 
-In `web/lib/legal.ts`, set `entityName`, `grievanceOfficerName` and `postalAddress`. Blank values are left off the legal pages.
-Confirm that support@wbill.app is monitored, because it is now the published privacy and grievance address.
+WBill is currently run without a registered business, so `entityName`, `grievanceOfficerName` and `postalAddress` in `web/lib/legal.ts` stay blank and are left off the legal pages. Fill them in if that changes.
+Make sure support@wbill.app receives mail and is read, because it is the published privacy and grievance address. Send every rights reply from it (Rule 9).
 
 ## 3. Console settings
 
@@ -52,4 +52,3 @@ These need a backend (Cloud Functions) to close fully:
 - Consent is enforced by the apps, not by the security rules.
 - Erasure and inactivity warnings are started by hand from the Retention page.
 - Breach notices are sent by hand (see BREACH_RUNBOOK.md).
-- The mobile app sends users to the website to download their data.

@@ -1,46 +1,124 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { SectionIntro } from '@/components/landing/primitives';
+import { DemoBadge, SectionIntro } from '@/components/landing/primitives';
 import { AppBillScreen, ChatScreen, CustomerHistory, NewBillScreen, PhoneFrame } from '@/components/landing/mocks';
 
-type Step = { title: string; body: string; detail: string; visual: ReactNode };
+type Step = { title: string; body: string; detail: string; visual: ReactNode; wide?: boolean };
 
+/** A small, clearly-labelled card for steps that have no phone screen mockup. */
+function MiniCard({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="wb-shadow-lg rounded-2xl border border-line bg-surface p-5 text-ink">
+      <div className="flex items-center justify-between gap-3">
+        <p className="text-sm font-semibold">{title}</p>
+        <DemoBadge />
+      </div>
+      <div className="mt-4">{children}</div>
+    </div>
+  );
+}
+
+function FieldRow({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl border border-line bg-canvas px-3.5 py-2.5">
+      <p className="text-[0.68rem] text-ink-faint">{label}</p>
+      <p className="mt-0.5 text-sm font-medium tabular">{value}</p>
+    </div>
+  );
+}
+
+const businessTypes = ['Mobile shop', 'Clothing', 'Electronics', 'Hardware', 'Footwear', 'Furniture', 'Other'];
+
+/** Business plan section 5, in seven plain steps. */
 const steps: Step[] = [
   {
-    title: 'Create a bill',
-    body: 'Enter the customer’s mobile number, add what they bought with quantity and price. The total is worked out as you type.',
-    detail: 'On the web dashboard today, and in the mobile app.',
+    title: 'Sign up with your phone',
+    body: 'Enter your mobile number and the OTP we send. No password.',
+    detail: 'Available now.',
+    wide: true,
     visual: (
-      <PhoneFrame label="Creating a bill" className="w-full">
+      <MiniCard title="Sign in">
+        <div className="space-y-2.5">
+          <FieldRow label="Mobile number" value="+91 98765 •••10" />
+          <div className="flex gap-2" aria-hidden="true">
+            {['4', '7', '1', '9', '2', '6'].map((d, i) => (
+              <span key={i} className="flex h-10 flex-1 items-center justify-center rounded-lg border border-line bg-canvas font-mono text-sm">
+                {d}
+              </span>
+            ))}
+          </div>
+        </div>
+      </MiniCard>
+    ),
+  },
+  {
+    title: 'Choose your business type',
+    body: 'For example mobile shop, clothing, electronics or hardware. Any shop can use WBill.',
+    detail: 'Available now.',
+    wide: true,
+    visual: (
+      <MiniCard title="Your business type">
+        <ul className="flex flex-wrap gap-2">
+          {businessTypes.map((t, i) => (
+            <li key={t} className={`rounded-full border px-3 py-1.5 text-xs font-medium ${i === 0 ? 'border-ink bg-ink text-canvas' : 'border-line text-ink-soft'}`}>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </MiniCard>
+    ),
+  },
+  {
+    title: 'Set up your shop',
+    body: 'Add your shop name, address and phone — and your GSTIN if you have one. Do it once.',
+    detail: 'Available now.',
+    wide: true,
+    visual: (
+      <MiniCard title="Shop details">
+        <div className="space-y-2.5">
+          <FieldRow label="Shop name" value="Meridian Store" />
+          <FieldRow label="Address" value="FC Road, Pune" />
+          <FieldRow label="GSTIN (optional)" value="27•••••••••1Z5" />
+        </div>
+      </MiniCard>
+    ),
+  },
+  {
+    title: 'Add items with suggestions',
+    body: 'While you type, WBill suggests items for your business type with a GST %. Accept it or change the rate.',
+    detail: 'Available now. Suggested rates are only suggestions — you are responsible for your GST.',
+    visual: (
+      <PhoneFrame label="Adding items to a bill" className="w-full">
         <NewBillScreen />
       </PhoneFrame>
     ),
   },
   {
-    title: 'Share it digitally',
-    body: 'Save the bill and send it as a PDF on WhatsApp in one tap — or message the customer directly.',
-    detail: 'Sharing is part of the WBill mobile app.',
+    title: 'Create the bill',
+    body: 'Pick items and quantities. The total is worked out for you. Add up to 3 photos of the items.',
+    detail: 'Bills: available now. Item photos: coming soon.',
     visual: (
-      <PhoneFrame label="Sharing a saved bill" className="w-full">
-        <AppBillScreen />
+      <PhoneFrame label="A saved bill with item photos (coming soon)" className="w-full">
+        <AppBillScreen photos />
       </PhoneFrame>
     ),
   },
   {
-    title: 'Customer receives the bill',
-    body: 'The bill lands in their chat as a clean PDF they can open, keep, forward or print. No download, no sign-up.',
-    detail: 'Receiving a bill is always free for customers.',
+    title: 'Share from your phone',
+    body: 'Send the bill as a PDF on WhatsApp, SMS or any app. The customer needs no app or account.',
+    detail: 'PDF: available now. Bill link: coming soon.',
     visual: (
-      <PhoneFrame label="The customer receives the bill" className="w-full">
+      <PhoneFrame label="The customer receives the bill on WhatsApp" className="w-full">
         <ChatScreen animate />
       </PhoneFrame>
     ),
   },
   {
-    title: 'The record stays organised',
-    body: 'The bill is filed under the customer automatically — numbered, dated and searchable whenever you need it.',
-    detail: 'Customer records are available now.',
+    title: 'Find and resend any bill',
+    body: 'Every bill is saved under the customer. Search for it and resend it in a tap.',
+    detail: 'Available now.',
+    wide: true,
     visual: <CustomerHistory className="wb-shadow-lg" />,
   },
 ];
@@ -72,8 +150,8 @@ export default function HowItWorks() {
         <SectionIntro
           id="how-title"
           eyebrow="How it works"
-          title="Four steps. One lasting record."
-          lead="From the counter to the customer’s phone, and into your records — without paper at any point."
+          title="From sign-up to first bill in minutes."
+          lead="Seven simple steps. You only do the first three once."
         />
 
         <div className="mt-16 grid gap-16 lg:mt-24 lg:grid-cols-[1fr_1fr] lg:gap-24">
@@ -92,7 +170,7 @@ export default function HowItWorks() {
                 }}
                 data-index={index}
                 aria-current={active === index ? 'step' : undefined}
-                className="relative pb-16 last:pb-0 lg:min-h-[52vh] lg:pb-0 lg:pl-16"
+                className="relative pb-16 last:pb-0 lg:min-h-[44vh] lg:pb-0 lg:pl-16"
               >
                 <span
                   className={`hidden h-8 w-8 items-center justify-center rounded-full border font-mono text-xs transition-colors duration-500 lg:absolute lg:left-0 lg:top-0 lg:flex ${
@@ -125,7 +203,7 @@ export default function HowItWorks() {
                   style={{
                     opacity: active === index ? 1 : 0,
                     transform: `translateY(${(index - active) * 28}px) scale(${active === index ? 1 : 0.96})`,
-                    width: index === 3 ? '22rem' : undefined,
+                    width: step.wide ? '22rem' : undefined,
                   }}
                 >
                   {step.visual}

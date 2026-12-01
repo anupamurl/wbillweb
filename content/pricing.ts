@@ -1,11 +1,12 @@
 /**
- * Plans and prices. Prices and plan names are fixed by the product brief;
- * which capability sits in which plan is a working draft — edit it here
- * and the plan cards, the comparison table and the FAQ all follow.
+ * Plans and prices, from the WBill business plan (v1.0, 1 Dec 2026):
+ * Free ₹0 · Pro ₹999/year (about ₹83/month) or ₹99/month · Business
+ * ₹2,499/year, coming later. Edit here and the plan cards, the comparison
+ * table and the FAQs all follow.
  *
- * There is no subscription or payment system yet. No plan is charged,
- * every plan CTA leads to sign-up, and we will tell users before anything
- * is ever charged.
+ * There is no payment system yet. Nothing is charged, there is no buy
+ * button, and Pro is "early access — free for now". Shops get notice
+ * before anything is ever charged.
  *
  * Availability is stated per capability, matching what is actually built:
  *   true    — available now
@@ -18,93 +19,123 @@
 export type Cell = boolean | 'app' | 'soon' | string;
 
 export type Plan = {
-  id: 'free' | 'starter' | 'business' | 'pro';
+  id: 'free' | 'pro' | 'business';
   name: string;
-  price: number;
+  /** Headline price, e.g. "₹999". */
+  price: string;
+  /** What the price covers, e.g. "/ year". */
+  period: string;
+  /** A short line under the price. */
+  priceNote: string;
+  /** Shown as a pill on the card, e.g. "Early access". */
+  badge?: string;
   blurb: string;
   highlights: Array<{ label: string; status?: 'app' | 'soon' }>;
   recommended?: boolean;
+  /** The card's button. Without `href` the card shows `label` as plain text, not a button. */
+  cta: { label: string; href?: string };
 };
 
 export const plans: Plan[] = [
   {
     id: 'free',
     name: 'Free',
-    price: 0,
-    blurb: 'Everything you need to replace the paper bill book.',
+    price: '₹0',
+    period: 'forever',
+    priceNote: 'No card needed.',
+    blurb: 'Unlimited digital bills. Everything you need to stop using a paper bill book.',
     highlights: [
-      { label: 'Digital bills with automatic numbering' },
-      { label: 'Customer records and bill history' },
-      { label: 'PDF bills shared on WhatsApp', status: 'app' },
+      { label: 'Unlimited bills' },
+      { label: 'Item and GST % suggestions for your business type' },
+      { label: 'Share bills as PDF on WhatsApp' },
+      { label: 'History, search and resend' },
+      { label: '1 item photo per bill, 20 photo bills a month', status: 'soon' },
     ],
-  },
-  {
-    id: 'starter',
-    name: 'Starter',
-    price: 99,
-    blurb: 'For businesses ready to see their numbers.',
-    highlights: [
-      { label: 'Everything in Free' },
-      { label: 'Sales totals and bill count' },
-      { label: 'Saved item list', status: 'soon' },
-    ],
-  },
-  {
-    id: 'business',
-    name: 'Business',
-    price: 249,
-    blurb: 'For growing businesses that keep records beyond the bill.',
-    highlights: [
-      { label: 'Everything in Starter' },
-      { label: 'Order tracking', status: 'soon' },
-      { label: 'Warranty records', status: 'soon' },
-    ],
-    recommended: true,
+    cta: { label: 'Get started free', href: '/signup/' },
   },
   {
     id: 'pro',
     name: 'Pro',
-    price: 499,
-    blurb: 'For busy businesses that run on insight.',
+    price: '₹999',
+    period: '/ year',
+    priceNote: 'That is ₹83 a month. Or pay ₹99 monthly.',
+    badge: 'Early access',
+    blurb: 'Early access — free for now. ₹999/year once payments open.',
     highlights: [
-      { label: 'Everything in Business' },
-      { label: 'Sales trends and top customers' },
-      { label: 'Priority support' },
+      { label: 'Everything in Free' },
+      { label: 'Up to 3 item photos on every bill', status: 'soon' },
+      { label: 'Your logo, colours and bill designs', status: 'soon' },
+      { label: 'UPI QR with the exact amount', status: 'soon' },
+      { label: 'Branded bill link page', status: 'soon' },
+      { label: 'Up to 3 phones per shop' },
     ],
+    recommended: true,
+    cta: { label: 'Join early access', href: '/signup/' },
+  },
+  {
+    id: 'business',
+    name: 'Business',
+    price: '₹2,499',
+    period: '/ year',
+    priceNote: 'Coming later.',
+    blurb: 'For shops with more staff or more than one branch.',
+    highlights: [
+      { label: 'Everything in Pro' },
+      { label: 'More phones per shop', status: 'soon' },
+      { label: 'Staff permissions', status: 'soon' },
+      { label: 'Branches', status: 'soon' },
+    ],
+    cta: { label: 'Coming later' },
   },
 ];
 
-export const comparison: Array<{ group: string; rows: Array<{ label: string; cells: [Cell, Cell, Cell, Cell] }> }> = [
+export const comparison: Array<{ group: string; rows: Array<{ label: string; cells: [Cell, Cell, Cell] }> }> = [
   {
     group: 'Billing',
     rows: [
-      { label: 'Digital bills with items, quantity and price', cells: [true, true, true, true] },
-      { label: 'Automatic, sequential bill numbers', cells: [true, true, true, true] },
-      { label: 'PDF bill with your business details', cells: ['app', 'app', 'app', 'app'] },
-      { label: 'Share bills on WhatsApp', cells: ['app', 'app', 'app', 'app'] },
-      { label: 'Tax and discount lines', cells: ['soon', 'soon', 'soon', 'soon'] },
-      { label: 'Paid and pending status', cells: ['soon', 'soon', 'soon', 'soon'] },
+      { label: 'Unlimited bills', cells: [true, true, true] },
+      { label: 'Business-type setup with item and GST % suggestions', cells: [true, true, true] },
+      { label: 'GST rate per item', cells: [true, true, true] },
+      { label: 'Mark any item non-GST', cells: ['soon', 'soon', 'soon'] },
+      { label: 'Share as PDF on WhatsApp', cells: [true, true, true] },
+      { label: 'Share as a bill link', cells: ['soon', 'soon', 'soon'] },
+      { label: 'History, search and resend', cells: [true, true, true] },
+      { label: 'Excel export of bills', cells: ['soon', 'soon', 'soon'] },
     ],
   },
   {
-    group: 'Records',
+    group: 'Item photos',
     rows: [
-      { label: 'Customer records and purchase history', cells: [true, true, true, true] },
-      { label: 'Saved item list', cells: [false, 'soon', 'soon', 'soon'] },
-      { label: 'Order tracking', cells: [false, false, 'soon', 'soon'] },
-      { label: 'Warranty records', cells: [false, false, 'soon', 'soon'] },
+      { label: 'Photos per bill', cells: ['1', 'Up to 3', 'Up to 3'] },
+      { label: 'Photo bills a month', cells: ['20', 'Unlimited', 'Unlimited'] },
+      { label: 'Old bills keep their photos if Pro ends', cells: [true, true, true] },
     ],
   },
   {
-    group: 'Insight',
+    group: 'Your brand',
     rows: [
-      { label: 'Sales totals and bill count', cells: [false, true, true, true] },
-      { label: 'Sales trends and top customers', cells: [false, false, false, true] },
-      { label: 'Priority support', cells: [false, false, false, true] },
+      { label: 'Logo, colours and bill designs', cells: [false, 'soon', 'soon'] },
+      { label: 'UPI QR with the exact amount on the bill', cells: [false, 'soon', 'soon'] },
+      { label: 'Branded bill link page', cells: [false, 'soon', 'soon'] },
+      { label: '“Made with WBill” line on the bill', cells: ['Shown', 'Removed', 'Removed'] },
+    ],
+  },
+  {
+    group: 'Your shop',
+    rows: [
+      { label: 'Phones per shop', cells: ['1', 'Up to 3', 'More'] },
+      { label: 'Staff permissions and branches', cells: [false, false, 'soon'] },
     ],
   },
   {
     group: 'For your customers',
-    rows: [{ label: 'Receiving bills from you', cells: ['Always free', 'Always free', 'Always free', 'Always free'] }],
+    rows: [{ label: 'Receiving bills from you', cells: ['Always free', 'Always free', 'Always free'] }],
   },
 ];
+
+/** Shown under every plan listing. */
+export const neverLocked = 'Billing, search and export stay free. Your bills are never locked.';
+
+/** One plain-English paragraph on what the plans cost, reused by FAQs. */
+export const priceSummary =
+  'Billing is free and unlimited. Pro costs ₹999 a year (about ₹83 a month), or ₹99 a month. Pro adds up to 3 item photos per bill, your logo and bill designs, a UPI QR on the bill and up to 3 phones per shop. Right now Pro is in early access and free. We will give you notice before payments start. A Business plan for shops with more staff or branches will come later.';

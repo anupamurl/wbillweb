@@ -3,45 +3,39 @@ import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { Eyebrow, StatusTag } from '@/components/landing/primitives';
 import { PaperReceipt, InvoiceSheet } from '@/components/landing/mocks';
+import { features } from '@/content/features';
 import { brand } from '@/lib/brand';
 import { site } from '@/lib/site';
 import { delay } from '@/lib/motion';
 
 export const metadata: Metadata = {
   title: 'About',
-  description: 'WBill exists to replace paper bills with permanent digital purchase records — for every business and every customer.',
+  description: 'Why WBill exists: to help small shops in India replace paper bill books with free digital bills their customers can trust.',
   alternates: { canonical: `${brand.url}/about/` },
   openGraph: { title: `About | ${site.name}`, url: `${brand.url}/about/` },
 };
 
 const principles = [
   {
-    title: 'Universal by design',
-    body: 'A bill is the same idea everywhere. WBill is built for any business that issues one, not for a single industry or a single kind of shop.',
+    title: 'For every small shop',
+    body: 'A bill is the same idea everywhere. WBill is built for any shop moving from paper to digital bills, not for one trade.',
   },
   {
     title: 'Honest about what’s built',
-    body: 'We label every feature as available now, in the mobile app, or planned. If something isn’t ready, we say so.',
+    body: 'We label every feature as available now, coming soon or coming later. If something isn’t ready, we say so.',
   },
   {
     title: 'Your records are yours',
-    body: 'Business and customer data belongs to the business. We store it to run the service — never to sell it or advertise with it.',
+    body: 'Bills and customer details belong to the shop. We store them to run the service. No ads, and we never sell data.',
   },
   {
-    title: 'Simple first',
-    body: 'Making a bill should take seconds, not training. Every screen earns its place, and nothing gets in the way of the bill.',
+    title: 'Billing only',
+    body: 'Making a bill should take seconds, not training. No accounting, stock or udhaar — just the bill, done well.',
   },
 ];
 
-const roadmap = [
-  { label: 'Digital bills with automatic numbering', status: 'live' as const },
-  { label: 'Customer records and purchase history', status: 'live' as const },
-  { label: 'Business insights on the web dashboard', status: 'live' as const },
-  { label: 'PDF bills and WhatsApp sharing', status: 'app' as const },
-  { label: 'Tax and discount lines', status: 'planned' as const },
-  { label: 'Order tracking and warranty records', status: 'planned' as const },
-  { label: 'Purchase history for customers', status: 'planned' as const },
-];
+/** Today and what's next, straight from the shared feature list so statuses never drift. */
+const roadmap = features.map((f) => ({ label: f.title, status: f.status }));
 
 export default function AboutPage() {
   return (
@@ -50,12 +44,12 @@ export default function AboutPage() {
         <div className="wb-container pb-24 pt-20 sm:pt-28">
           <Eyebrow className="wb-in">About WBill</Eyebrow>
           <h1 className="wb-in wb-hero-title mt-6 max-w-5xl text-ink" style={delay(60)}>
-            Replacing paper bills with records that last.
+            Replacing paper bill books with digital bills.
           </h1>
           <p className="wb-in wb-lead mt-8 max-w-2xl" style={delay(120)}>
-            Every day, countless purchases end with a slip of paper that fades, tears or disappears. WBill exists so
-            that every purchase leaves a permanent, digital record — for the business that makes the sale and the
-            customer who makes it.
+            Every day, small shops write bills on paper that fades, tears or gets lost. WBill – Digital Billing App
+            gives every shop free digital bills, shared from its own phone — with item photos coming soon, so the
+            customer sees exactly what they bought.
           </p>
         </div>
       </section>
@@ -70,12 +64,12 @@ export default function AboutPage() {
             <div className="wb-reveal mt-6 space-y-4 text-[1.05rem] leading-relaxed text-ink-soft" style={delay(120)}>
               <p>
                 It answers simple questions — what was bought, when, from whom and for how much. On paper, those
-                answers are fragile. Businesses lose track of who bought what. Customers can’t find a bill when they
-                need it.
+                answers are fragile. Shops lose track of who bought what. Customers can’t find a bill when they
+                need it, and “which item?” turns into an argument.
               </p>
               <p>
-                Digital records change that. Created in seconds, shared instantly and kept in order automatically,
-                they make purchases easier to manage for everyone involved.
+                Digital bills change that. Made in seconds, shared on WhatsApp and saved automatically, they are
+                easy to find and resend — for the shop and the customer.
               </p>
             </div>
           </div>
@@ -116,14 +110,13 @@ export default function AboutPage() {
               Today, and what’s next.
             </h2>
             <p className="wb-lead mt-6">
-              WBill is early, and growing carefully. Here is exactly what is available, and what we are working
-              towards.
+              WBill is early, and growing carefully. Here is exactly what is available now, and what is coming.
             </p>
           </div>
           <ul className="border-t border-line">
             {roadmap.map((item) => (
               <li key={item.label} className="flex items-center justify-between gap-4 border-b border-line py-5">
-                <span className={`text-[1.02rem] ${item.status === 'planned' ? 'text-ink-soft' : 'text-ink'}`}>{item.label}</span>
+                <span className={`text-[1.02rem] ${item.status === 'live' ? 'text-ink' : 'text-ink-soft'}`}>{item.label}</span>
                 <StatusTag status={item.status} />
               </li>
             ))}
@@ -144,7 +137,7 @@ export default function AboutPage() {
               {site.email}
             </a>
             <Link href="/signup/" className="wb-btn wb-btn-lg wb-btn-primary group">
-              Get Started
+              Get started free
               <Icon name="arrow" className="wb-arrow h-4 w-4" />
             </Link>
           </div>

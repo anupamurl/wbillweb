@@ -19,8 +19,10 @@ export const ERASURE_NOTICE_HOURS = 48;
 export const RESPONSE_DAYS = 30;
 
 /**
- * Who answers for WBill under DPDP Rule 9 and Section 13. Fill these in
- * before launch. Empty values are simply left out of the legal pages.
+ * Who answers for WBill under DPDP Rule 9 and Section 13. Rule 9 needs a
+ * working contact for someone able to answer, which `email` provides. The
+ * other fields are optional: empty values are left out of the legal pages.
+ * Add them if WBill is registered as a business or names a contact person.
  */
 export const legal = {
   /** Registered business name, e.g. "Example Technologies Pvt Ltd". */

@@ -9,6 +9,18 @@ type IconProps = {
  * Every glyph inherits `currentColor` and the parent's size.
  */
 const paths: Record<string, React.ReactNode> = {
+  camera: (
+    <>
+      <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2h5.6l1.5 2h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z" />
+      <circle cx="12" cy="13" r="3.2" />
+    </>
+  ),
+  search: (
+    <>
+      <circle cx="11" cy="11" r="6" />
+      <path d="M15.5 15.5 20 20" />
+    </>
+  ),
   team: (
     <>
       <circle cx="9" cy="8" r="3" />
@@ -167,7 +179,7 @@ export type IconName =
   | 'phone' | 'key' | 'bolt' | 'shield' | 'check' | 'cross' | 'chevron'
   | 'menu' | 'arrow' | 'sparkle' | 'layers' | 'hash'
   | 'store' | 'wrench' | 'scissors' | 'shirt' | 'tap' | 'fan' | 'brush'
-  | 'share' | 'download' | 'team';
+  | 'share' | 'download' | 'team' | 'camera' | 'search';
 
 export default function Icon({ name, className = 'h-5 w-5' }: IconProps) {
   return (

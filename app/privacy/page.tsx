@@ -1,3 +1,10 @@
+/*
+ * LEGAL REVIEW NEEDED: To be reviewed by a lawyer against India's DPDP Act
+ * before launch (business plan, section 17). The item-photo wording below
+ * describes a feature that is not built yet; when photos launch, update the
+ * "Personal data we use" list, bump POLICY_VERSION in lib/legal.ts and
+ * collect consent again, as "Changes to this policy" promises.
+ */
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import LegalContact from '@/components/LegalContact';
@@ -19,9 +26,14 @@ export default function PrivacyPage() {
       <section>
         <h2>Overview</h2>
         <p>
-          WBill is a digital billing and purchase-record platform for businesses in India. This policy explains what personal data
+          WBill – Digital Billing App helps small shops in India make, share and store digital bills. This policy explains what personal data
           is used, why, for how long, and the rights you have under the Digital Personal Data Protection Act, 2023 and the Digital
           Personal Data Protection Rules, 2025. A summary in Hindi is at the end.
+        </p>
+        <p>
+          <strong>In short:</strong> WBill stores only what a bill needs — your shop details, your bills, and the customer names and phone
+          numbers you add to them (and, once item photos launch, up to 3 item photos per bill). We show no ads, and we never sell data or
+          use it for marketing.
         </p>
       </section>
 
@@ -57,6 +69,24 @@ export default function PrivacyPage() {
       </section>
 
       <section>
+        <h2>Item photos (coming soon)</h2>
+        <p>
+          WBill does not collect item photos yet. When the feature launches, we will update this policy and ask for your consent before any
+          photo is stored. This is how photos will be handled:
+        </p>
+        <ul>
+          <li>A shop can add up to 3 photos of the items sold to a bill.</li>
+          <li>Photos are compressed on the shop&rsquo;s phone before upload.</li>
+          <li>Location data is removed from every photo before upload.</li>
+          <li>Photos are kept in private storage with access controls, and appear only on that bill&rsquo;s PDF and bill link.</li>
+          <li>
+            Photos are for the items sold. Shops should not photograph customers or their documents; the app will remind them of this.
+          </li>
+          <li>When a bill or account is deleted, its photos are deleted with it.</li>
+        </ul>
+      </section>
+
+      <section>
         <h2>Why we use it, and on what basis</h2>
         <ul>
           <li>To sign you in, secure your account, create and store bills, calculate tax, show your dashboard and let you share a bill. Basis: your consent.</li>
@@ -64,7 +94,9 @@ export default function PrivacyPage() {
           <li>To prevent misuse, investigate security incidents and meet legal duties. Basis: legal obligation and other legitimate uses under Section 7 of the Act.</li>
           <li>Customer details: to issue a bill to the customer and keep the shop&rsquo;s purchase record. The shop is responsible for the basis it relies on.</li>
         </ul>
-        <p>We do not sell personal data, use it for advertising, or use it to train third-party AI models.</p>
+        <p>
+          We do not show ads. We do not sell personal data, use it for advertising or marketing, or use it to train third-party AI models.
+        </p>
       </section>
 
       <section>
@@ -99,6 +131,11 @@ export default function PrivacyPage() {
         <h2>How long we keep data</h2>
         <ul>
           <li>While your account is open, we keep your data so your records stay available.</li>
+          <li>
+            Deleting your account deletes its bills, customer details and (once launched) photos from WBill, subject to the legal retention
+            described next. Deleting a single bill or customer from the app is coming soon; until then, ask us on the{' '}
+            <Link href="/your-data/">Your data rights</Link> page and we will do it for you.
+          </li>
           <li>
             When you delete your account, you lose access at once and your team&rsquo;s access ends. Rule 8(3) of the DPDP Rules requires
             us to keep personal data and logs for at least one year from processing. During that year the data is held in restricted
@@ -145,7 +182,7 @@ export default function PrivacyPage() {
         <h2>Security and data breaches</h2>
         <p>
           Data is encrypted in transit and at rest by our infrastructure provider. Access is limited by server-side security rules for each
-          shop. If a personal data breach occurs, we will inform affected people without delay through their account or registered contact
+          shop, so one shop cannot see another shop&rsquo;s bills. If a personal data breach occurs, we will inform affected people without delay through their account or registered contact
           details, explaining what happened, the likely consequences, what we are doing and what you can do. We will also report it to the
           Data Protection Board of India as the Rules require.
         </p>

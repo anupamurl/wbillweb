@@ -18,14 +18,13 @@ export default function YourDataPage() {
       <section>
         <h2>If you have a WBill login</h2>
         <ul>
-          <li><strong>See or copy your data:</strong> use Download my data in Profile on the website.</li>
+          <li><strong>See or copy your data:</strong> use Download my data in Profile on the website or Settings in the app.</li>
           <li><strong>Correct your shop details:</strong> edit them in Profile.</li>
           <li><strong>Withdraw consent:</strong> use Withdraw consent in Profile on the website or Settings in the app.</li>
           <li><strong>Close your account:</strong> use Delete account in Profile or Settings.</li>
         </ul>
         <p>
-          The app can&rsquo;t download your data yet, so please use the website for that. You can also make any of these requests with
-          the <a href="#request">form below</a>.
+          You can also make any of these requests with the <a href="#request">form below</a>.
         </p>
       </section>
 

@@ -29,8 +29,7 @@ export default function OrganizationJsonLd() {
         url: brand.url,
         email: brand.email,
         logo: `${brand.url}/icon-512.png`,
-        description:
-          'WBill is a digital billing and purchase-record platform that helps businesses move from paper bills to digital records.',
+        description: 'WBill – Digital Billing App helps small shops in India move from paper bill books to free digital bills.',
         slogan: site.tagline,
         areaServed: 'IN',
         sameAs: social.map((account) => account.href),

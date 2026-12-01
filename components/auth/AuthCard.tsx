@@ -34,12 +34,12 @@ const copy = {
   signup: {
     eyebrow: 'Get started',
     title: 'Create your account',
-    lead: 'Set up your shop in under a minute. Free to start, no card needed.',
+    lead: 'Set up your shop in under a minute. Unlimited bills, free. No card needed.',
     switchText: 'Have an account?',
     switchLabel: 'Log in',
     switchHref: '/login/',
     asideEyebrow: 'From paper to digital',
-    asideTitle: 'Every purchase deserves a digital record.',
+    asideTitle: 'Bills with photos. Customer sees exactly what they bought.',
     asideLead: 'Paper bills fade, tear and get lost. WBill bills don’t.',
   },
 } as const;
