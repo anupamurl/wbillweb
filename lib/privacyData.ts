@@ -9,6 +9,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
   writeBatch,
 } from 'firebase/firestore';
@@ -17,6 +18,7 @@ import { firestore } from './firebase';
 import { formatBillNo, type Bill, type Shop } from './models';
 import { loginCutoffDay } from './retention';
 import { leaveShop, removeAllEmployees, type Employee } from './team';
+import { deletePublicData } from './publicBill';
 
 const db = () => firestore();
 const shopDoc = (uid: string) => doc(db(), 'shops', uid);
@@ -41,8 +43,15 @@ export async function closeAccount(uid: string, input: { role: 'owner' | 'employ
     },
     { merge: true },
   );
-  if (input.role === 'owner') await removeAllEmployees(uid);
-  else await leaveShop(uid);
+  if (input.role === 'owner') {
+    await removeAllEmployees(uid);
+    // Bill links stop working the moment the account closes.
+    const bills = await getDocs(collection(shopDoc(uid), 'bills'));
+    await deletePublicData(
+      uid,
+      bills.docs.map((d) => ({ publicToken: typeof d.data().publicToken === 'string' ? (d.data().publicToken as string) : '' })),
+    );
+  } else await leaveShop(uid);
 }
 
 /**
@@ -63,6 +72,12 @@ export async function updateCustomerDetails(
     }
     await batch.commit();
   }
+  // Bill links carry the customer's name (never the phone): correct them too.
+  await Promise.all(
+    bills
+      .filter((b) => b.publicToken)
+      .map((b) => updateDoc(doc(db(), 'publicBills', b.publicToken), { customerName: details.name }).catch(() => {})),
+  );
   await addDoc(collection(shopDoc(shopId), 'customerEdits'), { action, bills: bills.length, at: serverTimestamp() });
 }
 

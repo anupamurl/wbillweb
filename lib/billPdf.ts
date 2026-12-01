@@ -3,9 +3,12 @@
 import type { jsPDF as JsPDF } from 'jspdf';
 import { amountInWords } from './amountInWords';
 import { formatPaise } from './currency';
-import { formatRate, gstSummary } from './gst';
+import { DEFAULT_BRAND_COLOR, qrDataUrl, upiPayUrl } from './branding';
+import { formatRate, gstSummary, itemTaxLabel } from './gst';
 import { logoSrc } from './logos';
 import { formatBillNo, type Bill, type Shop } from './models';
+import { photoForPdf } from './photos';
+import { isPro } from './plan';
 
 /**
  * The bill PDF. Same layout as wbillmobile/lib/features/bill/bill_pdf.dart
@@ -14,13 +17,16 @@ import { formatBillNo, type Bill, type Shop } from './models';
  * A5 portrait (reads well on a phone, prints cleanly). Top to bottom:
  * accent bar · logo + shop / bill number · summary card (billed to, date,
  * total) · items table (header repeats per page) · amount in words + total ·
- * thank-you · footer with page numbers on every page.
+ * item photos · UPI QR (Pro) · thank-you · footer with page numbers.
+ *
+ * Pro shops choose the accent colour and one of three designs (classic,
+ * bold, minimal), and their bills carry no "Made with WBill" line. The
+ * GSTIN and tax lines appear only when the bill carries GST (plan § 16).
  *
  * jsPDF and the fonts (~1.2 MB) load on first use only. Noto Sans is needed
  * because the built-in PDF fonts have no ₹ glyph.
  */
 
-const PRIMARY = '#0F62FE';
 const INK = '#161616';
 const BODY = '#393939';
 const MUTED = '#6F6F6F';
@@ -29,7 +35,8 @@ const TINT = '#F4F5F7';
 const WHITE = '#FFFFFF';
 
 const THANK_YOU = 'Thank you for your purchase!';
-const FOOTER = 'Computer-generated bill · Made with WBill · wbill.app';
+const FOOTER_FREE = 'Computer-generated bill · Make bills free on WBill · wbill.app';
+const FOOTER_PRO = 'Computer-generated bill';
 const PRIVACY_LINE = 'To correct or remove your details on this bill, ask the shop or see wbill.app/your-data';
 
 let fontCache: Promise<[string, string]> | undefined;
@@ -90,15 +97,25 @@ function displayMobile(digits: string): string {
 }
 
 type Logo = { data: string; ratio: number } | null;
+type Picture = { data: string; ratio: number };
 type Weight = 'normal' | 'bold';
 
 /** `preloadedLogo` skips the browser-only logo rasterising (used by tests). */
 export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo): Promise<Blob> {
-  const [{ jsPDF }, [regular, bold], logo] = await Promise.all([
+  const pro = isPro(shop);
+  const upi = pro && shop.upiId ? upiPayUrl(shop, bill) : '';
+  const [{ jsPDF }, [regular, bold], logo, photos, qr] = await Promise.all([
     import('jspdf'),
     loadFonts(),
     preloadedLogo === undefined ? logoAsPng(shop.logo) : Promise.resolve(preloadedLogo),
+    Promise.all(bill.photos.map(photoForPdf)).then((list) => list.filter((p): p is Picture => p !== null)),
+    upi ? qrDataUrl(upi, 300).catch(() => '') : Promise.resolve(''),
   ]);
+  const PRIMARY = pro && shop.brandColor ? shop.brandColor : DEFAULT_BRAND_COLOR;
+  const design = pro ? shop.billDesign : 'classic';
+  const bold_ = design === 'bold';
+  const minimal = design === 'minimal';
+  const gstRows = gstSummary(bill);
   const billNo = formatBillNo(bill.billNumber);
   const dateText = bill.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -165,6 +182,13 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
   // ── Header: logo + shop | BILL + number ─────────────────
   const top = 30;
   const logoBox = 46;
+  const BAND = 100; // the "bold" design's coloured header
+  const head = bold_ ? WHITE : INK;
+  const headSoft = bold_ ? WHITE : MUTED;
+  if (bold_) {
+    doc.setFillColor(PRIMARY);
+    doc.rect(0, 0, pageW, BAND, 'F');
+  }
   let textX = M;
   if (logo) {
     const w = logo.ratio >= 1 ? logoBox : logoBox * logo.ratio;
@@ -173,25 +197,36 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
     textX = M + logoBox + 12;
   }
   const shopW = right - 118 - 12 - textX;
-  let ly = para(shop.name, textX, top + (logo ? 3 : 0), shopW, 14, 'bold', INK, 1.25) + 2;
-  if (shop.address) ly = para(shop.address, textX, ly, shopW, 8.3, 'normal', MUTED, 1.45);
-  if (shop.phone) ly = text(`Ph: ${shop.phone}`, textX, ly, 8.3, 'normal', MUTED, { lineHeight: 1.45 });
-  if (shop.gstin) ly = text(`GSTIN: ${shop.gstin}`, textX, ly, 8.3, 'bold', BODY, { lineHeight: 1.45 });
+  let ly = para(shop.name, textX, top + (logo ? 3 : 0), shopW, 14, 'bold', head, 1.25) + 2;
+  if (shop.address) {
+    const lines = wrap(shop.address, shopW, 8.3).slice(0, bold_ ? 1 : 3);
+    for (const line of lines) ly = text(line, textX, ly, 8.3, 'normal', headSoft, { lineHeight: 1.45 });
+  }
+  if (shop.phone) ly = text(`Ph: ${shop.phone}`, textX, ly, 8.3, 'normal', headSoft, { lineHeight: 1.45 });
+  if (shop.gstin && gstRows.length) ly = text(`GSTIN: ${shop.gstin}`, textX, ly, 8.3, 'bold', bold_ ? WHITE : BODY, { lineHeight: 1.45 });
 
-  let ry = label('Bill', right, top + 1, 'right');
-  ry = text(billNo, right, ry, 16, 'bold', INK, { align: 'right', lineHeight: 1.3 });
+  let ry = bold_
+    ? text('BILL', right, top + 1, LABEL, 'bold', WHITE, { align: 'right', spacing: 0.9, lineHeight: 1.6 })
+    : label('Bill', right, top + 1, 'right');
+  ry = text(billNo, right, ry, 16, 'bold', head, { align: 'right', lineHeight: 1.3 });
 
-  let y = Math.max(ly, ry, logo ? top + logoBox : top) + 18;
+  let y = Math.max(ly, ry, logo ? top + logoBox : top, bold_ ? BAND - 4 : 0) + 18;
 
   // ── Summary card: billed to · date · total ───────────────
   const pad = 14;
   const hasName = Boolean(bill.customerName);
   const cardH = pad + LABEL * 1.6 + 2 + 10.5 * 1.35 + (hasName ? 8.3 * 1.45 : 0) + pad - 4;
-  doc.setFillColor(TINT);
-  doc.roundedRect(M, y, contentW, cardH, 8, 8, 'F');
+  if (minimal) {
+    doc.setDrawColor(HAIR);
+    doc.setLineWidth(0.8);
+    doc.roundedRect(M, y, contentW, cardH, 8, 8, 'S');
+  } else {
+    doc.setFillColor(TINT);
+    doc.roundedRect(M, y, contentW, cardH, 8, 8, 'F');
+  }
   const col2 = M + contentW * 0.5;
   const col3 = M + contentW * 0.74;
-  doc.setDrawColor(WHITE);
+  doc.setDrawColor(minimal ? HAIR : WHITE);
   doc.setLineWidth(1.2);
   doc.line(col2, y + 10, col2, y + cardH - 10);
   doc.line(col3, y + 10, col3, y + cardH - 10);
@@ -226,7 +261,6 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
   const words = wrap(amountInWords(bill.grandTotal), tx - M - 24, 8.3);
   const boxH = 36;
   // GST: one CGST and one SGST line per rate, between subtotal and total.
-  const gstRows = gstSummary(bill);
   const gstLines = gstRows.flatMap((r) => [
     { label: `CGST ${formatRate(r.rate / 2)}`, value: r.cgst },
     { label: `SGST ${formatRate(r.rate / 2)}`, value: r.sgst },
@@ -237,8 +271,12 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
 
   const tableHeader = () => {
     const h = 22;
-    doc.setFillColor(TINT);
-    doc.roundedRect(M, y, contentW, h, 4, 4, 'F');
+    if (minimal) {
+      hline(y + h, INK, 0.8);
+    } else {
+      doc.setFillColor(TINT);
+      doc.roundedRect(M, y, contentW, h, 4, 4, 'F');
+    }
     const ty = y + (h - LABEL) / 2 - 0.5;
     label('#', colX[0] + cp, ty);
     label('Item', colX[1] + cp, ty);
@@ -255,7 +293,7 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
   tableHeader();
   bill.items.forEach((item, i) => {
     const lines = wrap(item.name, colW[1] - cp * 2, size);
-    const gstNote = gstRows.length ? `GST ${formatRate(item.gstRate)}` : '';
+    const gstNote = gstRows.length ? itemTaxLabel(item) : '';
     const rowH = rowPad * 2 + size + (lines.length - 1) * rowLine + (gstNote ? 6.8 * 1.45 : 0);
     const isLast = i === bill.items.length - 1;
     if (y + rowH + (isLast ? totalsH : 0) > limit) {
@@ -292,7 +330,7 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
     text(formatPaise(g.value), right - 12, gy, 8.3, 'normal', BODY, { align: 'right' });
   });
   const boxY = y + 18 + taxH;
-  doc.setFillColor(PRIMARY);
+  doc.setFillColor(minimal ? INK : PRIMARY);
   doc.roundedRect(tx, boxY, totalsW, boxH, 7, 7, 'F');
   text('Total', tx + 12, boxY + (boxH - 10) / 2 - 1, 10, 'bold', WHITE);
   text(formatPaise(bill.grandTotal), right - 12, boxY + (boxH - 13.5) / 2 - 1, 13.5, 'bold', WHITE, { align: 'right' });
@@ -300,7 +338,48 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
   let wy = label('Amount in words', M, y);
   for (const line of words) wy = text(line, M, wy, 8.3, 'normal', BODY, { lineHeight: 1.45 });
 
-  y = Math.max(boxY + boxH, wy) + 32;
+  y = Math.max(boxY + boxH, wy) + 24;
+
+  // ── Item photos: what the customer bought ────────────────
+  if (photos.length) {
+    const gap = 8;
+    const cell = (contentW - gap * 2) / 3;
+    const maxH = 120;
+    const heights = photos.map((p) => Math.min(maxH, cell / p.ratio));
+    const blockH = LABEL * 1.6 + 4 + Math.max(...heights);
+    if (y + blockH > limit) newPage();
+    let py = label('Item photos', M, y) + 4;
+    photos.forEach((p, i) => {
+      const h = heights[i];
+      const w = Math.min(cell, h * p.ratio);
+      const x = M + i * (cell + gap) + (cell - w) / 2;
+      doc.addImage(p.data, 'JPEG', x, py, w, h);
+      doc.setDrawColor(HAIR);
+      doc.setLineWidth(0.6);
+      doc.rect(x, py, w, h, 'S');
+    });
+    py += Math.max(...heights);
+    y = py + 22;
+  }
+
+  // ── UPI QR: pay the exact amount (Pro) ───────────────────
+  if (qr) {
+    const size = 84;
+    if (y + size + 8 > limit) newPage();
+    doc.setDrawColor(HAIR);
+    doc.setLineWidth(0.8);
+    doc.roundedRect(M, y, contentW, size + 16, 8, 8, 'S');
+    doc.addImage(qr, 'PNG', M + 8, y + 8, size, size);
+    const qx = M + size + 22;
+    let qy = label('Scan to pay', qx, y + 18);
+    qy = text(formatPaise(bill.grandTotal), qx, qy + 1, 13, 'bold', PRIMARY, { lineHeight: 1.4 });
+    qy = text('with any UPI app', qx, qy, 8.3, 'normal', BODY, { lineHeight: 1.45 });
+    text(`UPI ID: ${shop.upiId}`, qx, qy, 8.3, 'normal', MUTED, { lineHeight: 1.45 });
+    y += size + 16 + 24;
+  }
+
+  y += 8;
+  if (y + 40 > limit) newPage();
 
   // ── Thank you ────────────────────────────────────────────
   text(THANK_YOU, pageW / 2, y, 10, 'bold', INK, { align: 'center' });
@@ -311,11 +390,13 @@ export async function buildBillPdf(shop: Shop, bill: Bill, preloadedLogo?: Logo)
   const pages = doc.getNumberOfPages();
   for (let p = 1; p <= pages; p++) {
     doc.setPage(p);
-    doc.setFillColor(PRIMARY);
-    doc.rect(0, 0, pageW, 4, 'F');
+    if (!minimal && !(bold_ && p === 1)) {
+      doc.setFillColor(PRIMARY);
+      doc.rect(0, 0, pageW, 4, 'F');
+    }
     const fy = pageH - M + 2;
     hline(fy - 10);
-    text(FOOTER, M, fy - 2, 6.8, 'normal', MUTED);
+    text(pro ? FOOTER_PRO : FOOTER_FREE, M, fy - 2, 6.8, 'normal', MUTED);
     text(pages > 1 ? `${billNo} · Page ${p} of ${pages}` : billNo, right, fy - 2, 6.8, 'normal', MUTED, { align: 'right' });
   }
 

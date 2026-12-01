@@ -7,6 +7,7 @@ import WbillMark from './WbillMark';
 import Icon from './Icon';
 import { signOutEverywhere, useSession } from '@/lib/session';
 import { primaryNav } from '@/lib/site';
+import { isBillLinkRoute } from '@/components/site/SiteChrome';
 import { useIsAdmin } from '@/lib/admin/data';
 
 /**
@@ -70,6 +71,9 @@ export default function Header() {
   }
 
   const isCurrent = (href: string) => !href.includes('#') && pathname?.startsWith(href.replace(/\/$/, ''));
+
+  // A customer's bill link is the shop's page, not WBill's: no site header.
+  if (isBillLinkRoute(pathname)) return null;
 
   return (
     <header className="sticky top-0 z-50 h-16">

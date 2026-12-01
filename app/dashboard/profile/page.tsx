@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Icon from '@/components/Icon';
 import ShopLogo from '@/components/ShopLogo';
+import BrandingSettings from '@/components/dashboard/BrandingSettings';
 import ReauthDialog from '@/components/dashboard/ReauthDialog';
 import BillingSettings from '@/components/dashboard/BillingSettings';
 import { useDashboard } from '@/lib/DashboardContext';
@@ -228,6 +229,8 @@ export default function ProfilePage() {
           </section>
 
           {shop && <LogoSection uid={user.uid} name={name || shop.name} logo={shop.logo} />}
+
+          {shop && <BrandingSettings key={`brand-${shop.id}`} shop={shop} />}
 
           {shop && <BillingSettings key={shop.id} shop={shop} />}
         </>

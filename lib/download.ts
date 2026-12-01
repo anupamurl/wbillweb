@@ -15,8 +15,8 @@ export function downloadBlob(filename: string, blob: Blob) {
 
 const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
-export function downloadXlsx(filename: string, rows: Rows, widths?: number[]) {
-  downloadBlob(filename, new Blob([writeXlsx(rows, { sheetName: 'Products', widths }) as BlobPart], { type: XLSX_TYPE }));
+export function downloadXlsx(filename: string, rows: Rows, widths?: number[], sheetName = 'Products') {
+  downloadBlob(filename, new Blob([writeXlsx(rows, { sheetName, widths }) as BlobPart], { type: XLSX_TYPE }));
 }
 
 /** The sample sheet shown on the admin Segments page. */

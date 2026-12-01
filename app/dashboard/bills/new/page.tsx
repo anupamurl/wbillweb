@@ -1,21 +1,24 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 import ItemCombobox from '@/components/dashboard/ItemCombobox';
 import { useDashboard } from '@/lib/DashboardContext';
-import { saveBill } from '@/lib/data';
+import { PhotoLimitError, saveBill } from '@/lib/data';
+import { PhotoError, preparePhoto, type PreparedPhoto } from '@/lib/photos';
+import { isPro, limitsOf, photoBillsThisMonth, photosAllowed } from '@/lib/plan';
 import { formatPaise, parseRupeesToPaise } from '@/lib/currency';
 import { cleanNumber, isIndianMobile } from '@/lib/phone';
 import { GST_RATES, computeBill, formatRate, gstSummary } from '@/lib/gst';
 import { cleanName, itemKey, itemsToRemember, type Suggestion } from '@/lib/catalog';
 import { saveShopItems, useItemSuggestions } from '@/lib/segments';
 
-type Row = { name: string; qty: string; price: string; gst: number };
+/** `nonGst`: the item is outside GST (not the same as a 0% rate). */
+type Row = { name: string; qty: string; price: string; gst: number; nonGst: boolean };
 
-const emptyRow: Row = { name: '', qty: '1', price: '', gst: 0 };
+const emptyRow: Row = { name: '', qty: '1', price: '', gst: 0, nonGst: false };
 
 const paiseToInput = (p: number) => (p % 100 === 0 ? String(p / 100) : (p / 100).toFixed(2));
 
@@ -30,6 +33,43 @@ export default function NewBillPage() {
   const [rows, setRows] = useState<Row[]>([{ ...emptyRow }]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [photos, setPhotos] = useState<PreparedPhoto[]>([]);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
+  const fileInput = useRef<HTMLInputElement>(null);
+  const maxPhotos = photosAllowed(shop);
+  const pro = isPro(shop);
+
+  // Free the preview images when the page closes.
+  const photosRef = useRef(photos);
+  photosRef.current = photos;
+  useEffect(() => () => photosRef.current.forEach((p) => URL.revokeObjectURL(p.previewUrl)), []);
+
+  async function addPhotos(event: ChangeEvent<HTMLInputElement>) {
+    const files = [...(event.target.files ?? [])];
+    event.target.value = '';
+    if (!files.length) return;
+    setPhotoError('');
+    const room = maxPhotos - photos.length;
+    if (files.length > room) setPhotoError(`You can add ${maxPhotos === 1 ? '1 photo' : `up to ${maxPhotos} photos`} to a bill.`);
+    setPhotoBusy(true);
+    try {
+      const ready: PreparedPhoto[] = [];
+      for (const f of files.slice(0, Math.max(0, room))) ready.push(await preparePhoto(f));
+      setPhotos((prev) => [...prev, ...ready].slice(0, maxPhotos));
+    } catch (e) {
+      setPhotoError(e instanceof PhotoError ? e.message : 'Could not add that photo. Try another one.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  function removePhoto(index: number) {
+    setPhotos((prev) => {
+      URL.revokeObjectURL(prev[index].previewUrl);
+      return prev.filter((_, i) => i !== index);
+    });
+  }
 
   function updateRow(index: number, patch: Partial<Row>) {
     setRows((prev) => prev.map((r, i) => (i === index ? { ...r, ...patch } : r)));
@@ -47,7 +87,7 @@ export default function NewBillPage() {
 
   /** A suggestion fills name, price and GST, then moves on to the quantity. */
   function pick(index: number, s: Suggestion) {
-    updateRow(index, { name: s.name, price: paiseToInput(s.price), gst: s.gst });
+    updateRow(index, { name: s.name, price: paiseToInput(s.price), gst: s.gst, nonGst: s.nonGst === true });
     setTimeout(() => {
       const qty = document.getElementById(`qty-${index}`) as HTMLInputElement | null;
       qty?.focus();
@@ -60,14 +100,15 @@ export default function NewBillPage() {
     const row = rows[index];
     if (row.price.trim()) return;
     const known = suggestions.find((s) => itemKey(s.name) === itemKey(row.name));
-    if (known) updateRow(index, { name: known.name, price: paiseToInput(known.price), gst: known.gst });
+    if (known) updateRow(index, { name: known.name, price: paiseToInput(known.price), gst: known.gst, nonGst: known.nonGst === true });
   }
 
   const parsedItems = rows.map((r) => ({
     name: cleanName(r.name),
     qty: Number.parseInt(r.qty, 10),
     unitPrice: parseRupeesToPaise(r.price || '0'),
-    gstRate: showGst ? r.gst : 0,
+    gstRate: showGst && !r.nonGst ? r.gst : 0,
+    nonGst: showGst && r.nonGst,
   }));
   const preview = computeBill(
     parsedItems.map((i) => ({ ...i, qty: Number.isFinite(i.qty) ? i.qty : 0, unitPrice: i.unitPrice ?? 0 })),
@@ -96,22 +137,32 @@ export default function NewBillPage() {
 
     setSaving(true);
     try {
-      const lines = items.map((i) => ({ name: i.name, qty: i.qty, unitPrice: i.unitPrice as number, gstRate: i.gstRate }));
+      const lines = items.map((i) => ({
+        name: i.name,
+        qty: i.qty,
+        unitPrice: i.unitPrice as number,
+        gstRate: i.gstRate,
+        ...(i.nonGst ? { nonGst: true } : {}),
+      }));
       const bill = await saveBill(
         shopId ?? user.uid,
-        { customerName: customerName.trim(), customerPhone: phoneDigits, items: lines, gstMode },
+        { customerName: customerName.trim(), customerPhone: phoneDigits, items: lines, gstMode, photos },
         { uid: user.uid, name: creatorName },
       );
       // Remember new items and changed prices for next time. Best effort:
       // the bill is already saved, so a failure here must not block anything.
       const remember = itemsToRemember(
-        lines.map((l) => ({ name: l.name, price: l.unitPrice, gst: l.gstRate })),
+        lines.map((l) => ({ name: l.name, price: l.unitPrice, gst: l.gstRate, ...(l.nonGst ? { nonGst: true } : {}) })),
         suggestions,
       );
       if (remember.length && shopId) void saveShopItems(shopId, remember).catch(() => {});
       router.push(`/dashboard/bills/view?id=${bill.id}`);
-    } catch {
-      setError('Could not save the bill. Check your connection and try again.');
+    } catch (e) {
+      setError(
+        e instanceof PhotoLimitError
+          ? 'You have used this month’s photo bills on the Free plan. Remove the photos to save this bill.'
+          : 'Could not save the bill. Check your connection and try again.',
+      );
       setSaving(false);
     }
   }
@@ -223,8 +274,10 @@ export default function NewBillPage() {
                   />
                   {showGst && (
                     <select
-                      value={row.gst}
-                      onChange={(e) => updateRow(index, { gst: Number(e.target.value) })}
+                      value={row.nonGst ? 'non' : String(row.gst)}
+                      onChange={(e) =>
+                        updateRow(index, e.target.value === 'non' ? { nonGst: true, gst: 0 } : { nonGst: false, gst: Number(e.target.value) })
+                      }
                       aria-label="GST rate"
                       className={`${inputClass} px-2`}
                     >
@@ -233,6 +286,7 @@ export default function NewBillPage() {
                           {formatRate(r)}
                         </option>
                       ))}
+                      <option value="non">Non-GST</option>
                     </select>
                   )}
                   <button
@@ -247,6 +301,7 @@ export default function NewBillPage() {
                   {row.name && row.qty && row.price && (
                     <p className={`${showGst ? 'col-span-4 sm:col-span-5' : 'col-span-3 sm:col-span-4'} -mt-1 text-right text-xs text-ink-soft`}>
                       = {formatPaise(line.lineTotal)}
+                      {line.nonGst && ' · Non-GST'}
                       {line.gstAmount > 0 &&
                         ` · ${gstMode === 'inclusive' ? 'incl.' : '+'} ${formatRate(line.gstRate)} GST ${formatPaise(line.gstAmount)}`}
                     </p>
@@ -259,6 +314,64 @@ export default function NewBillPage() {
           <button type="button" onClick={addRow} className="mt-3 text-sm font-medium text-primary hover:underline">
             + Add item
           </button>
+          {showGst && (
+            <p className="mt-2 text-xs text-ink-soft">
+              GST rates are suggestions. You can change any rate. The shop is responsible for its GST rates and filings.
+            </p>
+          )}
+        </div>
+
+        <div className="border-t border-border pt-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <p className="text-sm font-medium text-ink">Item photos (optional)</p>
+            <p className="text-xs text-ink-soft">
+              {pro
+                ? 'Up to 3 photos per bill'
+                : `${limitsOf(shop).photosPerBill} photo per bill · ${Math.max(0, limitsOf(shop).photoBillsPerMonth - photoBillsThisMonth(shop))} photo bills left this month`}
+            </p>
+          </div>
+          <p className="mt-1 text-xs text-ink-soft">
+            Show the customer exactly what they bought — model, colour, size or condition. Please don&rsquo;t photograph customers or
+            their documents.
+          </p>
+          <div className="mt-3 flex flex-wrap gap-3">
+            {photos.map((p, i) => (
+              <div key={p.previewUrl} className="relative h-24 w-24 overflow-hidden rounded-xl border border-border bg-canvas">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={p.previewUrl} alt={`Item photo ${i + 1}`} className="h-full w-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => removePhoto(i)}
+                  aria-label={`Remove photo ${i + 1}`}
+                  className="absolute right-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-ink/80 text-canvas hover:bg-ink"
+                >
+                  <Icon name="cross" className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+            {photos.length < maxPhotos && (
+              <button
+                type="button"
+                onClick={() => fileInput.current?.click()}
+                disabled={photoBusy}
+                className="flex h-24 w-24 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-border text-xs text-ink-soft transition-colors hover:border-primary hover:text-primary disabled:opacity-60"
+              >
+                {photoBusy ? (
+                  <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                ) : (
+                  <Icon name="camera" className="h-5 w-5" />
+                )}
+                {photoBusy ? 'Preparing…' : 'Add photo'}
+              </button>
+            )}
+          </div>
+          {maxPhotos === 0 && (
+            <p className="mt-2 text-xs text-ink-soft">
+              You have used this month&rsquo;s 20 photo bills on the Free plan. Pro gives you up to 3 photos on every bill.
+            </p>
+          )}
+          <input ref={fileInput} type="file" accept="image/*" multiple onChange={addPhotos} className="sr-only" tabIndex={-1} aria-hidden="true" />
+          {photoError && <p className="mt-2 text-xs text-error">{photoError}</p>}
         </div>
 
         <div className="flex flex-col gap-1.5 border-t border-border pt-5 text-sm">
@@ -285,7 +398,7 @@ export default function NewBillPage() {
           disabled={saving}
           className="wb-btn wb-btn-lg bg-primary text-white shadow-sm transition-all hover:-translate-y-px hover:shadow-lg hover:shadow-primary/25 disabled:translate-y-0 disabled:opacity-60"
         >
-          {saving ? 'Saving…' : 'Save bill'}
+          {saving ? (photos.length ? 'Uploading photos…' : 'Saving…') : 'Save bill'}
         </button>
       </form>
     </div>

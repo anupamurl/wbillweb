@@ -1,9 +1,11 @@
 'use client';
 
+import { deletePublicData } from '../publicBill';
+import { deleteBillPhotos } from '../photos';
 import { addDoc, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, updateDoc, where, onSnapshot, serverTimestamp, setDoc, writeBatch, type DocumentSnapshot, type Timestamp } from 'firebase/firestore';
 import { useEffect, useState } from 'react';
 import { firebaseAuth, firestore } from '../firebase';
-import { billFromDoc, shopFromDoc, type Bill, type Shop } from '../models';
+import { billFromDoc, photosOf, shopFromDoc, type Bill, type Shop } from '../models';
 import { removeAllEmployees } from '../team';
 
 /**
@@ -315,6 +317,12 @@ export async function adminCloseAccount(uid: string, shopName: string) {
 export async function eraseAccount(uid: string) {
   const db = firestore();
   const shop = doc(db, 'shops', uid);
+  // Bill links, the public shop profile and item photo files go first.
+  const billDocs = await step('reading bills', () => getDocs(collection(shop, 'bills')));
+  const tokens = billDocs.docs.map((d) => d.data().publicToken).filter((t): t is string => typeof t === 'string' && t.length > 0);
+  await step('removing bill links', () => deletePublicData(uid, tokens.map((publicToken) => ({ publicToken }))));
+  const photos = billDocs.docs.flatMap((d) => photosOf(d.data().photos));
+  await step('removing item photos', () => deleteBillPhotos(photos));
   for (const sub of ['bills', 'logins', 'items', 'customerEdits']) {
     const snap = await step(`reading ${sub}`, () => getDocs(collection(shop, sub)));
     for (let i = 0; i < snap.docs.length; i += 450) {

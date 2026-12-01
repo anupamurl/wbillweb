@@ -1,6 +1,7 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { syncShopProfile } from './publicBill';
 import { recordLogin } from './data';
 import { useDashboardData, type DashboardData } from './useDashboardData';
 import type { SessionUser } from './session';
@@ -30,6 +31,11 @@ export function DashboardProvider({ user, children }: { user: SessionUser; child
   useEffect(() => {
     if (data.role === 'employee' && data.shopId && data.employeeId) touchEmployeeLogin(data.shopId, data.employeeId);
   }, [data.role, data.shopId, data.employeeId]);
+
+  // Owners: keep the public shop profile behind bill links current (writes only on change).
+  useEffect(() => {
+    if (isOwner && data.shop) void syncShopProfile(data.shop).catch(() => {});
+  }, [isOwner, data.shop]);
 
   const [employees, setEmployees] = useState<Employee[]>([]);
   useEffect(() => {

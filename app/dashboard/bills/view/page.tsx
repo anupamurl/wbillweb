@@ -7,7 +7,11 @@ import { useDashboard } from '@/lib/DashboardContext';
 import { formatPaise } from '@/lib/currency';
 import { formatPhone } from '@/lib/phone';
 import { formatBillNo } from '@/lib/models';
-import { formatRate, gstSummary } from '@/lib/gst';
+import { formatRate, gstSummary, itemTaxLabel } from '@/lib/gst';
+import { isPro } from '@/lib/plan';
+import BillPhotos from '@/components/bill/BillPhotos';
+import BillLinkBox from '@/components/bill/BillLinkBox';
+import UpiQr from '@/components/bill/UpiQr';
 import Icon from '@/components/Icon';
 import ShopLogo from '@/components/ShopLogo';
 import BillActions from '@/components/dashboard/BillActions';
@@ -53,7 +57,7 @@ function BillViewInner() {
               <p className="truncate text-base font-semibold text-ink">{shop.name}</p>
               {shop.address && <p className="text-xs text-ink-soft">{shop.address}</p>}
               {shop.phone && <p className="text-xs text-ink-soft">Ph: {shop.phone}</p>}
-              {shop.gstin && <p className="text-xs font-medium text-ink">GSTIN: {shop.gstin}</p>}
+              {shop.gstin && gstRows.length > 0 && <p className="text-xs font-medium text-ink">GSTIN: {shop.gstin}</p>}
             </div>
           </div>
         )}
@@ -101,7 +105,7 @@ function BillViewInner() {
                 <tr key={index}>
                   <td className="px-4 py-2.5 text-ink">
                     {item.name}
-                    {gstRows.length > 0 && <span className="block text-[0.7rem] text-ink-soft">GST {formatRate(item.gstRate)}</span>}
+                    {gstRows.length > 0 && <span className="block text-[0.7rem] text-ink-soft">{itemTaxLabel(item)}</span>}
                   </td>
                   <td className="px-4 py-2.5 text-right text-ink-soft tabular-nums">{item.qty}</td>
                   <td className="px-4 py-2.5 text-right text-ink-soft tabular-nums">{formatPaise(item.unitPrice)}</td>
@@ -157,7 +161,15 @@ function BillViewInner() {
         {bill.gstMode === 'inclusive' && bill.gstTotal > 0 && (
           <p className="mt-1 text-right text-xs text-ink-soft">Includes GST of {formatPaise(bill.gstTotal)}</p>
         )}
+
+        <BillPhotos photos={bill.photos} />
+
+        {shop && isPro(shop) && shop.upiId && (
+          <UpiQr upiId={shop.upiId} shopName={shop.name} billNumber={bill.billNumber} grandTotal={bill.grandTotal} />
+        )}
       </div>
+
+      {bill.publicToken && <BillLinkBox token={bill.publicToken} />}
     </div>
   );
 }

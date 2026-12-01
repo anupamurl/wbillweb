@@ -11,6 +11,7 @@ import {
   type Auth,
 } from 'firebase/auth';
 import { connectFirestoreEmulator, getFirestore, type Firestore } from 'firebase/firestore';
+import { connectStorageEmulator, getStorage, type FirebaseStorage } from 'firebase/storage';
 
 /**
  * The website signs in against the same Firebase project as the mobile app
@@ -31,7 +32,7 @@ const config: FirebaseOptions = {
 
 /**
  * Local emulators, for automated tests only. Production builds never set this.
- * Format: "127.0.0.1:9099,127.0.0.1:8080" (auth, firestore).
+ * Format: "127.0.0.1:9099,127.0.0.1:8080,127.0.0.1:9199" (auth, firestore, storage).
  */
 const emulators = process.env.NEXT_PUBLIC_FIREBASE_EMULATORS ?? '';
 
@@ -49,6 +50,7 @@ export function isFirebaseConfigured(): boolean {
 let app: FirebaseApp | undefined;
 let auth: Auth | undefined;
 let db: Firestore | undefined;
+let storage: FirebaseStorage | undefined;
 
 function firebaseApp(): FirebaseApp {
   if (!isFirebaseConfigured()) throw new FirebaseNotConfiguredError();
@@ -87,4 +89,16 @@ export function firestore(): Firestore {
     connectFirestoreEmulator(db, h, Number(p));
   }
   return db;
+}
+
+/** Item photos on bills. Needs NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET. */
+export function firebaseStorage(): FirebaseStorage {
+  if (storage) return storage;
+  storage = getStorage(firebaseApp());
+  const host = emulators.split(',')[2];
+  if (host) {
+    const [h, p] = host.split(':');
+    connectStorageEmulator(storage, h, Number(p));
+  }
+  return storage;
 }

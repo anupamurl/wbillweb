@@ -4,10 +4,13 @@ import { buildBillPdf } from './billPdf';
 export { preloadBillPdf } from './billPdf';
 import { formatPaise } from './currency';
 import { formatBillNo, type Bill, type Shop } from './models';
+import { billLinkUrl } from './publicBill';
 
-/** Same message as the app (S.shareMessage in wbillmobile/lib/core/strings.dart). */
+/** Same message as the app (S.shareMessage in wbillmobile/lib/core/strings.dart), plus the bill link. */
 export function shareText(shop: Shop, bill: Bill): string {
-  return `Thank you for shopping at ${shop.name}.\nBill ${formatBillNo(bill.billNumber)} · Total ${formatPaise(bill.grandTotal)}`;
+  const lines = [`Thank you for shopping at ${shop.name}.`, `Bill ${formatBillNo(bill.billNumber)} · Total ${formatPaise(bill.grandTotal)}`];
+  if (bill.publicToken) lines.push(`View your bill: ${billLinkUrl(bill.publicToken)}`);
+  return lines.join('\n');
 }
 
 export function billFileName(bill: Bill): string {
