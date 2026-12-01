@@ -1,9 +1,10 @@
 /*
  * LEGAL REVIEW NEEDED: To be reviewed by a lawyer against India's DPDP Act
- * before launch (business plan, section 17). The item-photo wording below
- * describes a feature that is not built yet; when photos launch, update the
- * "Personal data we use" list, bump POLICY_VERSION in lib/legal.ts and
- * collect consent again, as "Changes to this policy" promises.
+ * before launch (business plan, section 17). Item photos are a new kind of
+ * data: before this version goes live, bump POLICY_VERSION in lib/legal.ts
+ * and add photos to the consent notice (content/consentNotice.ts and the
+ * app's core/consent_notice.dart), so every user consents again, as
+ * "Changes to this policy" promises.
  */
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -32,7 +33,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           <strong>In short:</strong> WBill stores only what a bill needs — your shop details, your bills, and the customer names and phone
-          numbers you add to them (and, once item photos launch, up to 3 item photos per bill). We show no ads, and we never sell data or
+          numbers you add to them, and up to 3 item photos per bill. We show no ads, and we never sell data or
           use it for marketing.
         </p>
       </section>
@@ -64,25 +65,25 @@ export default function PrivacyPage() {
           <li>Sign-in protection on the website: Google reCAPTCHA checks the browser to stop automated abuse.</li>
           <li>Consent records: what you agreed to, the policy version, language and time.</li>
           <li>Privacy requests and grievances: your name, contact details and what you send us on the Your data rights page.</li>
+          <li>Item photos: up to 3 photos per bill of the items sold, if the shop adds them.</li>
+          <li>Bill links: a copy of each bill (without the customer&rsquo;s mobile number) that anyone with its link can open.</li>
+          <li>Public shop details shown on bill links: shop name, address, phone, GSTIN, logo, bill colours and UPI ID.</li>
         </ul>
         <p>Bill PDFs are created on your device when you need them. We do not store them.</p>
       </section>
 
       <section>
-        <h2>Item photos (coming soon)</h2>
-        <p>
-          WBill does not collect item photos yet. When the feature launches, we will update this policy and ask for your consent before any
-          photo is stored. This is how photos will be handled:
-        </p>
+        <h2>Item photos and bill links</h2>
         <ul>
           <li>A shop can add up to 3 photos of the items sold to a bill.</li>
-          <li>Photos are compressed on the shop&rsquo;s phone before upload.</li>
-          <li>Location data is removed from every photo before upload.</li>
-          <li>Photos are kept in private storage with access controls, and appear only on that bill&rsquo;s PDF and bill link.</li>
+          <li>Photos are compressed on the shop&rsquo;s phone or browser before upload, and location data is removed.</li>
+          <li>Photos are kept in private storage with access controls, not in our database, and appear only on that bill&rsquo;s PDF and bill link.</li>
+          <li>Photos are for the items sold. Shops should not photograph customers or their documents; the app reminds them of this.</li>
           <li>
-            Photos are for the items sold. Shops should not photograph customers or their documents; the app will remind them of this.
+            Each bill has a long random link that can&rsquo;t be guessed. Anyone the link is shared with can see that bill and its photos, so
+            share it only with the customer. Bill links are never listed or indexed by search engines.
           </li>
-          <li>When a bill or account is deleted, its photos are deleted with it.</li>
+          <li>When an account is closed, its bill links stop working at once. Its photos are erased with its other data.</li>
         </ul>
       </section>
 
@@ -112,7 +113,7 @@ export default function PrivacyPage() {
       <section>
         <h2>Who handles your data</h2>
         <ul>
-          <li>Google Firebase and Google Cloud: sign-in and SMS codes, database storage, crash reports (Crashlytics) and reCAPTCHA.</li>
+          <li>Google Firebase and Google Cloud: sign-in and SMS codes, database and photo storage, crash reports (Crashlytics) and reCAPTCHA.</li>
           <li>Our website hosting provider, which serves the website itself.</li>
           <li>Apps you choose, such as WhatsApp, when you share a bill. Their own privacy terms apply to what you send.</li>
         </ul>
@@ -132,7 +133,7 @@ export default function PrivacyPage() {
         <ul>
           <li>While your account is open, we keep your data so your records stay available.</li>
           <li>
-            Deleting your account deletes its bills, customer details and (once launched) photos from WBill, subject to the legal retention
+            Deleting your account deletes its bills, customer details and photos from WBill, subject to the legal retention
             described next. Deleting a single bill or customer from the app is coming soon; until then, ask us on the{' '}
             <Link href="/your-data/">Your data rights</Link> page and we will do it for you.
           </li>
