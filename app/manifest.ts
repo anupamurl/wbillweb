@@ -5,9 +5,9 @@ export const dynamic = 'force-static';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'WBill',
+    name: 'WBill – Digital Billing App',
     short_name: 'WBill',
-    description: 'Every purchase deserves a digital record. Create bills, share them instantly and keep every purchase organised.',
+    description: 'Bills with photos. Customer sees exactly what they bought. Free digital bills for small shops, shared from your phone.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FAFAF7',

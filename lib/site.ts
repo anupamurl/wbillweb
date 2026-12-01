@@ -7,18 +7,28 @@ import { brand } from './brand';
  */
 export const site = {
   name: 'WBill',
-  defaultTitle: 'WBill - Digital Billing App | Create & Share Bills Online',
+  /** Full brand name, as the business plan states it. */
+  fullName: 'WBill – Digital Billing App',
+  defaultTitle: 'WBill – Digital Billing App | Free Bills with Item Photos',
   /** Names search engines and AI assistants should treat as this brand. */
-  alternateNames: ['WBill - Digital Billing App', 'wbill', 'W Bill', 'wbill.app'],
+  alternateNames: ['WBill – Digital Billing App', 'WBill - Digital Billing App', 'wbill', 'W Bill', 'wbill.app'],
   description:
-    'WBill is a digital billing app. Create bills, share them instantly and keep every purchase organised as a digital record — no more paper bill books. Free to get started.',
-  tagline: 'Every purchase deserves a digital record.',
+    'WBill is a free billing app for small shops. Make digital bills in seconds and share them on WhatsApp from your phone. Add item photos, a UPI QR and your logo. Unlimited bills, free.',
+  tagline: 'Bills with photos. Customer sees exactly what they bought.',
   email: brand.email,
   url: brand.url,
+  /**
+   * WhatsApp support, from the business plan (section 18). Put the support
+   * number here as digits with country code (e.g. '9198xxxxxxxx'); until it
+   * is set, the site shows the hours but no WhatsApp button.
+   */
+  whatsapp: '',
+  supportHours: '10 am – 7 pm',
+  supportReply: 'We reply within 24 hours.',
 };
 
 export const primaryNav = [
-  { href: '/#product', label: 'Product' },
+  { href: '/features/', label: 'Features' },
   { href: '/#how-it-works', label: 'How it works' },
   { href: '/pricing/', label: 'Pricing' },
   { href: '/about/', label: 'About' },
@@ -29,10 +39,11 @@ export const footerNav = [
   {
     heading: 'Product',
     links: [
-      { href: '/#product', label: 'Overview' },
-      { href: '/#how-it-works', label: 'How it works' },
-      { href: '/#insights', label: 'Business insights' },
+      { href: '/features/', label: 'Features' },
+      { href: '/features/#photos', label: 'Item photos' },
+      { href: '/features/#gst', label: 'GST bills' },
       { href: '/pricing/', label: 'Pricing' },
+      { href: '/#faq', label: 'FAQ' },
     ],
   },
   {
@@ -47,14 +58,16 @@ export const footerNav = [
     heading: 'Resources',
     links: [
       { href: '/invoice-format/', label: 'Bill format guides' },
-      { href: '/invoice-format/simple-bill-format/', label: 'Simple bill format' },
-      { href: '/#faq', label: 'FAQ' },
+      { href: '/invoice-format/gst-invoice-format/', label: 'GST bill format' },
+      { href: '/invoice-format/bill-book-format/', label: 'Bill book format' },
+      { href: '/invoice-format/send-bill-on-whatsapp/', label: 'Send a bill on WhatsApp' },
     ],
   },
   {
     heading: 'Legal',
     links: [
       { href: '/privacy/', label: 'Privacy policy' },
+      { href: '/your-data/', label: 'Your data rights' },
       { href: '/terms/', label: 'Terms of service' },
     ],
   },

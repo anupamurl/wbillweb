@@ -3,12 +3,12 @@ import { SectionIntro, StatusTag } from '@/components/landing/primitives';
 import { ChatScreen, InvoiceSheet, PhoneFrame } from '@/components/landing/mocks';
 
 const today = [
-  { title: 'The bill arrives where they already are', body: 'A PDF in their WhatsApp chat, with your business name and the total.' },
+  { title: 'The bill arrives where they already are', body: 'A PDF in their WhatsApp chat, with your shop name and the total.' },
   { title: 'Nothing to install', body: 'Customers don’t need the WBill app or an account to receive and open a bill.' },
   { title: 'Clear and complete', body: 'Itemised lines, quantities, prices, bill number and date — easy to keep, forward or print.' },
 ];
 
-const planned = ['A personal purchase history across businesses', 'Warranty records kept with the bill', 'Order status updates'];
+const planned = ['Photos of what they bought, on the bill', 'A bill link that opens in any browser', 'A UPI QR with the exact amount (Pro)'];
 
 export default function CustomerExperience() {
   return (
@@ -29,8 +29,8 @@ export default function CustomerExperience() {
           <SectionIntro
             id="cx-title"
             eyebrow="For customers"
-            title="A better experience doesn’t end at checkout."
-            lead="A digital bill is a small courtesy that lasts. Your customers get a record of what they bought — clear, complete and always to hand."
+            title="Your customer gets a bill they can trust."
+            lead="A digital bill is a small courtesy that lasts. Your customers get proof of what they bought — clear, complete and always in their chat."
           />
 
           <ul className="mt-10 divide-y divide-line border-y border-line">
@@ -38,7 +38,7 @@ export default function CustomerExperience() {
               <li key={item.title} className="wb-reveal py-5" style={delay(index * 60)}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold tracking-[-0.01em] text-ink">{item.title}</p>
-                  <StatusTag status="app" />
+                  <StatusTag status="live" />
                 </div>
                 <p className="mt-1.5 text-[0.95rem] leading-relaxed text-ink-soft">{item.body}</p>
               </li>
@@ -47,8 +47,8 @@ export default function CustomerExperience() {
 
           <div className="wb-reveal mt-8 rounded-2xl border border-dashed border-line-strong p-5">
             <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-ink">On the roadmap for customers</p>
-              <StatusTag status="planned" />
+              <p className="text-sm font-semibold text-ink">Also on the bill</p>
+              <StatusTag status="live" />
             </div>
             <ul className="mt-3 space-y-1.5 text-sm text-ink-soft">
               {planned.map((item) => (

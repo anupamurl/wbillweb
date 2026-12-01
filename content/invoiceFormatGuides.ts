@@ -4,8 +4,8 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
   {
     slug: 'gst-invoice-format',
     group: 'general',
-    title: 'GST Invoice Format: What Every GST Bill Must Include',
-    description: 'The mandatory fields a GST invoice needs in India, explained simply, with a worked example.',
+    title: 'GST Bill Format: What Every GST Invoice Must Include',
+    description: 'GST bill format for shops in India: the details every GST invoice needs, explained simply, with a worked example of a mixed-rate bill.',
     audience: 'Any GST-registered business',
     intro:
       "If you're registered for GST, every bill you issue has to carry a specific set of details — miss one and the invoice isn't valid for your customer's input tax credit. Here's what has to be on it, and what a correctly formatted one looks like.",
@@ -31,7 +31,7 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       notes: 'Payment due within 7 days.',
     },
     taxNote:
-      "GST is calculated per line item, not on the invoice total — that's what lets a single bill mix items taxed at different rates (for example 5% on groceries and 18% on an electrical item) without the maths going wrong. Check the current rate for each item with your tax professional. wbill calculates each line's tax automatically from the rate on the item and totals it for you.",
+      "GST is calculated per line item, not on the invoice total — that's what lets a single bill mix items taxed at different rates (for example 5% on groceries and 18% on an electrical item) without the maths going wrong. Check the current rate for each item with your tax professional. WBill suggests a GST rate for common items in your business type and calculates each line's tax for you — but suggested GST rates are suggestions. You can change any rate, and the shop is responsible for its GST rates and filings.",
     commonMistakes: [
       'Reusing an invoice number, or skipping one in the sequence',
       "Leaving the customer's GSTIN off a B2B sale, so they can't claim input tax credit",
@@ -40,9 +40,9 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
     ],
     faq: [
       {
-        question: 'Do I need a GSTIN to use wbill?',
+        question: 'Do I need a GSTIN to use WBill?',
         answer:
-          'No — wbill works for GST and non-GST businesses. Add a GSTIN to your business profile and it appears on every bill automatically.',
+          'No — WBill works for GST and non-GST shops. Add a GSTIN to your shop profile and it appears on your GST bills automatically.',
       },
       {
         question: "What if my customer isn't GST-registered?",
@@ -50,12 +50,68 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       },
       {
         question: 'Can one invoice have items at different GST rates?',
-        answer: 'Yes — set the rate per item, and wbill totals each rate correctly on the same bill.',
+        answer: 'Yes — set the rate per item, and WBill totals each rate on the same bill.',
       },
       {
-        question: 'Does wbill file my GST returns?',
+        question: 'Does WBill file my GST returns?',
         answer:
-          'No. wbill generates a correctly formatted bill; submitting returns is a separate step you’d handle with your accountant or GST software.',
+          'No. WBill only makes and shares bills. Filing returns is a separate step you handle with your accountant or GST software. The shop is responsible for its GST rates and filings.',
+      },
+    ],
+  },
+  {
+    slug: 'bill-book-format',
+    group: 'general',
+    title: 'Bill Book Format: What to Write on Every Shop Bill',
+    description: 'A simple bill book format for shops in India — what each bill needs, a worked example, and how to move your bill book to a free billing app.',
+    audience: 'Any shop using a paper bill book',
+    intro:
+      "A paper bill book (kachcha bill book) is how most small shops start. It works — until a page tears, a carbon copy fades, or a customer comes back months later and nobody can find the bill. Here is what every page of a bill book should have, and how the same bill looks when you make it digitally.",
+    mustInclude: [
+      'Your shop name, address and phone number at the top',
+      'A printed bill number, so every bill is in order',
+      'The date',
+      "The customer's name and phone number",
+      'Each item on its own line — name, quantity, rate and amount',
+      'Model, colour or size for items that look alike',
+      'The total, written clearly',
+      'Your GSTIN and the GST on each item — only if you are GST-registered',
+    ],
+    example: {
+      businessName: 'Gupta Footwear',
+      customerName: 'Neha Patel',
+      items: [
+        { name: 'Sports shoes, size 7, white', quantity: 1, unitPrice: 1299, taxRatePercent: 0 },
+        { name: 'Cotton socks, pack of 3', quantity: 2, unitPrice: 149, taxRatePercent: 0 },
+      ],
+      notes: 'Exchange within 7 days with this bill.',
+    },
+    taxNote:
+      "This example is a non-GST bill. If your shop is GST-registered, add your GSTIN and the GST rate on each item. A digital billing app like WBill suggests rates for your business type, but suggested GST rates are suggestions — you can change any rate, and the shop is responsible for its GST rates and filings.",
+    commonMistakes: [
+      'Skipping or repeating bill numbers when a new book starts',
+      'Writing "1 shoes" without the size or colour — the first thing that matters in an exchange',
+      'Keeping only the carbon copy, which fades within months',
+      'Not writing the customer’s phone number, so you cannot find their bill later',
+    ],
+    faq: [
+      {
+        question: 'Can I replace my bill book with an app?',
+        answer:
+          'Yes. A billing app gives each bill the next number automatically, saves it, and lets you search and resend it. WBill does this free, with unlimited bills.',
+      },
+      {
+        question: 'Is a digital bill valid like a paper bill?',
+        answer: 'A digital bill carries the same details as a paper one. Many customers prefer it, because it stays in their WhatsApp and does not fade.',
+      },
+      {
+        question: 'What about my old paper bills?',
+        answer: 'Keep your old bill books as they are. Start the app from your next bill number, so your numbering continues.',
+      },
+      {
+        question: 'Can I add photos of the item to the bill?',
+        answer:
+          'Yes. With WBill you can add up to 3 photos per bill, so the customer sees exactly what they bought. Free shops get 1 photo per bill and 20 photo bills a month.',
       },
     ],
   },
@@ -74,7 +130,7 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       'Each item with its unit — kg, litre, packet or piece',
       'The quantity and rate of each item, and the line amount',
       'Any discount, shown separately',
-      'The total, and whether it is paid or still pending',
+      'The total, and how it was paid (cash or UPI)',
       "GST and your GSTIN only if you're registered",
     ],
     example: {
@@ -102,11 +158,6 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
         answer: "No. If you're not GST-registered, give a simple bill without GST. It is still a proper record of the sale.",
       },
       {
-        question: 'How do I bill monthly (udhaar) customers?',
-        answer:
-          'Give a bill for each purchase and keep it pending. At the end of the month, the pending bills under the customer’s name show what they owe. In wbill, you can send them all again on WhatsApp.',
-      },
-      {
         question: 'Can I send the bill on WhatsApp instead of paper?',
         answer: 'Yes. A PDF bill on WhatsApp is a clear record for both of you, and it does not fade or get lost.',
       },
@@ -132,7 +183,7 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       'Quantity and rate for each line — and the unit for items sold by kg, metre or litre',
       'Labour, fitting, visit or delivery charges as separate lines',
       'Any discount, and the final total',
-      'Paid or pending, and how it was paid (cash or UPI)',
+      'How it was paid (cash or UPI)',
     ],
     example: {
       businessName: 'Sharma Hardware Store',
@@ -331,7 +382,7 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       },
       {
         question: 'Does wbill remind customers when their next service is due?',
-        answer: 'Not yet — automated reminders are on our roadmap, not in the app today.',
+        answer: 'No. WBill never sends messages on its own. Every bill is saved, so you can find it and message the customer yourself.',
       },
       {
         question: 'Can I send the bill before I leave the customer’s home?',
@@ -380,7 +431,7 @@ export const invoiceFormatGuides: InvoiceFormatGuide[] = [
       },
       {
         question: 'Does wbill support recurring monthly retainers?',
-        answer: "Not yet — today's wbill is built for one-off bills. Recurring invoicing is on our roadmap.",
+        answer: 'No. WBill is built for one-off bills. Make a new bill each month — it takes a few seconds.',
       },
       {
         question: 'Can I set my own due date?',

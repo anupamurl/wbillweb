@@ -8,16 +8,16 @@ import { brand } from '@/lib/brand';
 import { delay } from '@/lib/motion';
 
 export const metadata: Metadata = {
-  title: 'Free Bill Formats for Shops and Services',
+  title: 'Free Bill Formats: GST Bill, Bill Book and More',
   description:
-    'Free bill formats for Indian shops and service businesses: kirana, hardware, mobile shop, electrician, plumber and more, with or without GST.',
+    'Free bill formats for Indian shops: GST bill format, bill book format, kirana, hardware, mobile shop and more — plus how to send a bill on WhatsApp.',
   alternates: { canonical: `${brand.url}/invoice-format/` },
 };
 
 const groups: Array<{ id: InvoiceFormatGuide['group']; title: string; lead: string }> = [
   { id: 'shop', title: 'Shop bill formats', lead: 'For kirana, hardware, clothing, mobile and other shops.' },
   { id: 'service', title: 'Service bill formats', lead: 'For work done at a customer’s home or site — material plus labour.' },
-  { id: 'general', title: 'For any business', lead: 'GST rules that apply whatever you sell.' },
+  { id: 'general', title: 'For any shop', lead: 'Formats and rules that apply whatever you sell.' },
 ];
 
 function GuideCard({ guide, index }: { guide: InvoiceFormatGuide; index: number }) {
@@ -86,11 +86,36 @@ export default function InvoiceFormatHub() {
           );
         })}
 
+        <section aria-labelledby="group-howto" className="mt-14">
+          <h2 id="group-howto" className="text-2xl font-semibold tracking-[-0.02em] text-text-primary">
+            How-to guides
+          </h2>
+          <p className="mt-1.5 text-sm text-text-secondary">Step-by-step help for going digital.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <Link
+              href="/invoice-format/send-bill-on-whatsapp/"
+              className="wb-card wb-reveal group flex flex-col justify-between rounded-2xl border border-border bg-surface p-6"
+            >
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-primary">Any shop</p>
+                <p className="mt-2.5 text-lg font-semibold tracking-[-0.01em] text-text-primary">How to Send a Bill on WhatsApp</p>
+                <p className="mt-2 text-sm leading-relaxed text-text-secondary">
+                  Send a proper PDF bill to your customer’s WhatsApp in a few taps — free, from your own phone.
+                </p>
+              </div>
+              <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+                Read the guide
+                <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              </span>
+            </Link>
+          </div>
+        </section>
+
         <div className="wb-reveal mt-14 rounded-[1.75rem] bg-ink p-8 text-canvas sm:p-10">
           <h2 className="text-xl font-semibold tracking-[-0.02em]">Or stop formatting bills by hand</h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-canvas/65">
-            With WBill you add the customer and items, and the bill is numbered, dated, totalled and kept in your
-            records automatically.
+            With WBill you add the customer and items, and the bill is numbered, dated, totalled and saved for you.
+            Free and unlimited.
           </p>
           <Link href="/signup/" className="wb-btn wb-btn-md wb-btn-primary group mt-6">
             Get started free

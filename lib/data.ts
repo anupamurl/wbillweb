@@ -19,9 +19,11 @@ import {
 } from 'firebase/firestore';
 import { firestore } from './firebase';
 import { billFromDoc, shopFromDoc, type Bill, type BillItem, type Shop } from './models';
-import { removeAllEmployees } from './team';
 import { computeBill, type GstMode } from './gst';
-import { deleteAllShopItems } from './segments';
+import type { BillDesign } from './branding';
+import { deleteBillPhotos, MAX_PHOTOS_PER_BILL, rememberPhotoBlobs, uploadBillPhotos, type PreparedPhoto } from './photos';
+import { photoBillsThisMonth, photosAllowed, usageMonth } from './plan';
+import { newPublicToken, publicBillData } from './publicBill';
 
 /**
  * Mirrors wbillmobile/lib/data/*.dart exactly: same collections, same
@@ -101,60 +103,127 @@ export async function updateShopLogo(uid: string, logo: string | null) {
   await updateDoc(shopRef(uid), { logo: logo ?? deleteField() });
 }
 
+/** Pro branding and the UPI ID for the payment QR. Values are validated by the caller (lib/branding.ts). */
+export async function updateShopBranding(uid: string, input: { upiId: string; brandColor: string; billDesign: BillDesign }) {
+  await updateDoc(shopRef(uid), {
+    upiId: input.upiId || deleteField(),
+    brandColor: input.brandColor || deleteField(),
+    billDesign: input.billDesign,
+  });
+}
+
 export type BillDraft = {
   customerName: string;
   customerPhone: string;
-  items: Pick<BillItem, 'name' | 'qty' | 'unitPrice' | 'gstRate'>[];
+  items: Pick<BillItem, 'name' | 'qty' | 'unitPrice' | 'gstRate' | 'nonGst'>[];
   /** The shop's GST mode, stamped on the bill so it always reads the same. */
   gstMode: GstMode;
+  /** Item photos, already compressed (lib/photos.ts). */
+  photos?: PreparedPhoto[];
 };
+
+export class PhotoLimitError extends Error {}
 
 /**
  * Takes the shop's next bill number and writes the bill in the same
  * transaction, exactly like BillRepository.saveBill in the Flutter app, so
  * two bills from either client can never collide on a number. The security
  * rules re-check this invariant server-side.
+ *
+ * The same transaction writes the bill link (publicBills/{token}) and, for
+ * a bill with photos, counts it against the month's photo bills. Photos are
+ * uploaded first so the bill can carry their URLs; if the bill can't be
+ * saved they are deleted again.
  */
 export async function saveBill(uid: string, draft: BillDraft, creator: { uid: string; name: string }): Promise<Bill> {
   const { items, subtotal, gstTotal, grandTotal } = computeBill(draft.items, draft.gstMode);
+  const ref = doc(billsRef(uid));
+  const publicToken = newPublicToken();
+  const prepared = (draft.photos ?? []).slice(0, MAX_PHOTOS_PER_BILL);
 
-  return runTransaction(db(), async (tx) => {
-    const shopSnap = await tx.get(shopRef(uid));
-    const n = (shopSnap.data()?.nextBillNumber as number | undefined) ?? 1;
-    const ref = doc(billsRef(uid));
-    const data = {
-      billNumber: n,
-      date: serverTimestamp(),
-      customerName: draft.customerName,
-      customerPhone: draft.customerPhone,
-      items,
-      subtotal,
-      gstTotal,
-      gstMode: draft.gstMode,
-      grandTotal,
-      status: 'active' as const,
-      createdAt: serverTimestamp(),
-      createdBy: creator.uid,
-      createdByName: creator.name.slice(0, 80),
-    };
-    tx.set(ref, data);
-    tx.update(shopRef(uid), { nextBillNumber: n + 1 });
-    return {
-      id: ref.id,
-      billNumber: n,
-      date: new Date(),
-      customerName: draft.customerName,
-      customerPhone: draft.customerPhone,
-      items,
-      subtotal,
-      gstTotal,
-      gstMode: draft.gstMode,
-      grandTotal,
-      status: 'active' as const,
-      createdBy: creator.uid,
-      createdByName: creator.name.slice(0, 80),
-    };
-  });
+  // Check the photo allowance before uploading anything.
+  let shop = prepared.length ? await getShop(uid) : null;
+  if (prepared.length && prepared.length > photosAllowed(shop)) throw new PhotoLimitError();
+
+  const photos = prepared.length ? await uploadBillPhotos(uid, ref.id, prepared) : [];
+  try {
+    const bill = await runTransaction(db(), async (tx) => {
+      const shopSnap = await tx.get(shopRef(uid));
+      shop = shopFromDoc(shopSnap);
+      const n = shop?.nextBillNumber ?? 1;
+      if (photos.length && photos.length > photosAllowed(shop)) throw new PhotoLimitError();
+      const data = {
+        billNumber: n,
+        date: serverTimestamp(),
+        customerName: draft.customerName,
+        customerPhone: draft.customerPhone,
+        items,
+        subtotal,
+        gstTotal,
+        gstMode: draft.gstMode,
+        grandTotal,
+        status: 'active' as const,
+        createdAt: serverTimestamp(),
+        createdBy: creator.uid,
+        createdByName: creator.name.slice(0, 80),
+        ...(photos.length ? { photos } : {}),
+        publicToken,
+      };
+      tx.set(ref, data);
+      tx.set(
+        doc(db(), 'publicBills', publicToken),
+        publicBillData(uid, ref.id, { ...data, photos }, data.date),
+      );
+      const month = usageMonth();
+      tx.update(shopRef(uid), {
+        nextBillNumber: n + 1,
+        ...(photos.length ? { photoUsage: { month, count: photoBillsThisMonth(shop) + 1 } } : {}),
+      });
+      return {
+        id: ref.id,
+        billNumber: n,
+        date: new Date(),
+        customerName: draft.customerName,
+        customerPhone: draft.customerPhone,
+        items,
+        subtotal,
+        gstTotal,
+        gstMode: draft.gstMode,
+        grandTotal,
+        status: 'active' as const,
+        createdBy: creator.uid,
+        createdByName: creator.name.slice(0, 80),
+        photos,
+        publicToken,
+      };
+    });
+    rememberPhotoBlobs(photos, prepared.map((p) => p.blob));
+    return bill;
+  } catch (e) {
+    void deleteBillPhotos(photos);
+    throw e;
+  }
+}
+
+/**
+ * Every bill as an Excel sheet: one row per bill (free on every plan).
+ * Customer details are included because the file is for the shop itself.
+ */
+export function billsSheet(bills: Bill[]): (string | number)[][] {
+  const header = ['Bill no.', 'Date', 'Customer', 'Mobile', 'Items', 'Subtotal (₹)', 'GST (₹)', 'Total (₹)', 'Item photos', 'Made by'];
+  const rows = bills.map((b) => [
+    `WB-${String(b.billNumber).padStart(4, '0')}`,
+    b.date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }),
+    b.customerName,
+    b.customerPhone,
+    b.items.map((i) => `${i.name} × ${i.qty}`).join(', '),
+    b.subtotal / 100,
+    b.gstTotal / 100,
+    b.grandTotal / 100,
+    b.photos.length,
+    b.createdByName || 'Owner',
+  ]);
+  return [header, ...rows];
 }
 
 /** Local calendar day as YYYY-MM-DD, the id of a logins doc. */
@@ -165,7 +234,8 @@ export function dayId(d = new Date()): string {
 /**
  * Marks today as a day this owner used WBill (shops/{uid}/logins/{day}).
  * Written at most once per day per browser; failures are ignored because
- * this only feeds the admin panel's stats.
+ * this only feeds the admin panel's stats. Also clears records past the
+ * one-year retention period.
  */
 export function recordLogin(uid: string) {
   const day = dayId();
@@ -182,30 +252,7 @@ export function recordLogin(uid: string) {
       } catch {
         // Ignore.
       }
+      void import('./privacyData').then((m) => m.purgeOldLogins(uid)).catch(() => {});
     })
     .catch(() => {});
-}
-
-let selfDeleting = false;
-/** True while the owner is deleting their own account (so it isn't mistaken for an admin delete). */
-export function isSelfDeleting() {
-  return selfDeleting;
-}
-
-/** Deletes the shop, every bill, login record and remembered item under it — used for account deletion. */
-export async function deleteShopAndBills(uid: string, bills: Bill[]) {
-  selfDeleting = true;
-  try {
-    await removeAllEmployees(uid);
-    await deleteAllShopItems(uid);
-    const batch = writeBatch(db());
-    for (const bill of bills) batch.delete(doc(billsRef(uid), bill.id));
-    const logins = await getDocs(collection(shopRef(uid), 'logins'));
-    for (const login of logins.docs) batch.delete(login.ref);
-    batch.delete(shopRef(uid));
-    await batch.commit();
-  } catch (err) {
-    selfDeleting = false;
-    throw err;
-  }
 }

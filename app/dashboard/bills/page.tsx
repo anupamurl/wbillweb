@@ -8,7 +8,44 @@ import EmptyState from '@/components/dashboard/EmptyState';
 import BillActions from '@/components/dashboard/BillActions';
 import { formatPaise } from '@/lib/currency';
 import { formatPhone } from '@/lib/phone';
-import { formatBillNo } from '@/lib/models';
+import { formatBillNo, type Bill } from '@/lib/models';
+import { billsSheet } from '@/lib/data';
+import { downloadXlsx } from '@/lib/download';
+import Icon from '@/components/Icon';
+
+/**
+ * Search by customer, phone, bill number, staff name, date ("3 nov",
+ * "03/11/2026", "nov 2026") or amount ("499", "1,299", "₹1299.50").
+ */
+function matches(b: Bill, raw: string): boolean {
+  const q = raw.trim().toLowerCase();
+  if (!q) return true;
+  if (
+    b.customerName.toLowerCase().includes(q) ||
+    b.customerPhone.includes(q) ||
+    formatBillNo(b.billNumber).toLowerCase().includes(q) ||
+    b.createdByName.toLowerCase().includes(q)
+  ) {
+    return true;
+  }
+  const d = b.date;
+  const dd = String(d.getDate()).padStart(2, '0');
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dates = [
+    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }),
+    d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }),
+    `${dd}/${mm}/${d.getFullYear()}`,
+    `${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}`,
+    `${d.getFullYear()}-${mm}-${dd}`,
+  ].map((x) => x.toLowerCase());
+  if (dates.some((x) => x.includes(q))) return true;
+  const amount = q.replace(/[₹,\s]|rs\.?/g, '');
+  if (/^\d+(\.\d{1,2})?$/.test(amount)) {
+    const rupees = b.grandTotal / 100;
+    return String(rupees).startsWith(amount) || rupees.toFixed(2).startsWith(amount);
+  }
+  return false;
+}
 
 const PAGE_SIZE = 20;
 
@@ -32,26 +69,37 @@ function BillsList() {
 
   const filtered = bills.filter((b) => {
     if (by && (by === 'owner' ? b.createdBy && b.createdByName !== 'Owner' : b.createdBy !== by)) return false;
-    const q = query.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      b.customerName.toLowerCase().includes(q) ||
-      b.customerPhone.includes(q) ||
-      formatBillNo(b.billNumber).toLowerCase().includes(q) ||
-      b.createdByName.toLowerCase().includes(q)
-    );
+    return matches(b, query);
   });
+
+  function exportExcel() {
+    const day = new Date().toISOString().slice(0, 10);
+    downloadXlsx(`wbill-bills-${day}.xlsx`, billsSheet(filtered), [10, 13, 22, 12, 44, 12, 10, 12, 8, 14], 'Bills');
+  }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="wb-display text-2xl text-ink sm:text-3xl">{isOwner ? 'Bills' : 'My bills'}</h1>
-        <Link
+        <div className="flex flex-wrap gap-2">
+          {bills.length > 0 && (
+            <button
+              type="button"
+              onClick={exportExcel}
+              className="wb-btn wb-btn-md gap-2 border border-border bg-surface text-ink hover:border-primary/50 hover:text-primary"
+              title="Download the bills shown as an Excel file"
+            >
+              <Icon name="download" className="h-4 w-4" />
+              Excel
+            </button>
+          )}
+          <Link
           href="/dashboard/bills/new"
           className="wb-btn wb-btn-md bg-primary text-white shadow-sm transition-all hover:-translate-y-px hover:shadow-lg hover:shadow-primary/25"
         >
           + New bill
         </Link>
+        </div>
       </div>
 
       {bills.length === 0 ? (
@@ -67,9 +115,10 @@ function BillsList() {
           <div className="flex flex-col gap-2.5 sm:flex-row">
             <input
               type="search"
+              aria-label="Search bills"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search by customer name, phone or bill number"
+              placeholder="Search by customer, phone, bill no., date or amount"
               className="h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink shadow-sm focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/15 sm:max-w-sm"
             />
             {showBy && (

@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { isSelfDeleting, recordLogin } from './data';
+import { syncShopProfile } from './publicBill';
+import { recordLogin } from './data';
 import { useDashboardData, type DashboardData } from './useDashboardData';
 import type { SessionUser } from './session';
 import { touchEmployeeLogin, watchEmployees, type Employee } from './team';
@@ -31,6 +32,11 @@ export function DashboardProvider({ user, children }: { user: SessionUser; child
     if (data.role === 'employee' && data.shopId && data.employeeId) touchEmployeeLogin(data.shopId, data.employeeId);
   }, [data.role, data.shopId, data.employeeId]);
 
+  // Owners: keep the public shop profile behind bill links current (writes only on change).
+  useEffect(() => {
+    if (isOwner && data.shop) void syncShopProfile(data.shop).catch(() => {});
+  }, [isOwner, data.shop]);
+
   const [employees, setEmployees] = useState<Employee[]>([]);
   useEffect(() => {
     setEmployees([]);
@@ -38,13 +44,12 @@ export function DashboardProvider({ user, children }: { user: SessionUser; child
     return watchEmployees(data.shopId, setEmployees, () => {});
   }, [isOwner, hasShop, data.shopId]);
 
-  // An owner's shop vanished mid-session and they didn't delete it: the
-  // admin deleted this account, so sign out of this browser and say why.
+  // An owner's shop vanished mid-session: the admin erased this account, so sign out of this browser and say why.
   const hadShop = useRef(false);
   useEffect(() => {
     if (!isOwner) return;
     if (hasShop) hadShop.current = true;
-    else if (hadShop.current && !data.loading && !isSelfDeleting()) {
+    else if (hadShop.current && !data.loading) {
       hadShop.current = false;
       void import('./sessionFirebase').then((m) => m.signOutDeleted());
     }

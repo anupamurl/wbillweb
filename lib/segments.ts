@@ -59,7 +59,12 @@ function itemFrom(raw: unknown): CatalogItem | null {
   if (!d || typeof d.name !== 'string' || !d.name) return null;
   const price = Number(d.price);
   const gst = Number(d.gst);
-  return { name: d.name, price: Number.isInteger(price) && price >= 0 ? price : 0, gst: isGstRate(gst) ? gst : 0 };
+  return {
+    name: d.name,
+    price: Number.isInteger(price) && price >= 0 ? price : 0,
+    gst: isGstRate(gst) ? gst : 0,
+    ...(d.nonGst === true ? { nonGst: true } : {}),
+  };
 }
 
 /** Every segment, A–Z. */

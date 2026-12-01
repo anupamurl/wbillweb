@@ -13,14 +13,14 @@ export default function FinalCta() {
 
         <p className="wb-reveal font-mono text-xs uppercase tracking-[0.14em] text-white/50">WB-0001 · Your first bill</p>
         <h2 id="final-title" className="wb-reveal wb-hero-title mx-auto mt-6 max-w-4xl" style={delay(60)}>
-          Make every purchase count.
+          Your last paper bill book.
         </h2>
         <p className="wb-reveal mx-auto mt-7 max-w-md text-lg leading-relaxed text-white/65" style={delay(120)}>
-          Start creating digital purchase records with WBill.
+          Make your first digital bill today. Free and unlimited, for every shop.
         </p>
         <div className="wb-reveal mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row" style={delay(180)}>
           <Link href="/signup/" className="wb-btn wb-btn-lg wb-btn-primary group w-full sm:w-auto">
-            Get Started
+            Get started free
             <Icon name="arrow" className="wb-arrow h-4 w-4" />
           </Link>
           <Link href="/pricing/" className="wb-btn wb-btn-lg w-full text-white/80 hover:text-white sm:w-auto">
@@ -28,7 +28,7 @@ export default function FinalCta() {
           </Link>
         </div>
         <p className="wb-reveal mt-6 text-xs text-white/40" style={delay(220)}>
-          Free to start · Phone number or Google sign-in
+          Free forever · Sign up with your phone number · Mobile app coming to Google Play
         </p>
       </div>
     </section>

@@ -4,7 +4,12 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 
 /** Single-task routes that keep the site header but drop the long marketing footer. */
-const FOCUSED_ROUTES = ['/login', '/signup', '/administrator'];
+const FOCUSED_ROUTES = ['/login', '/signup', '/administrator', '/b'];
+
+/** A customer's bill link (/b/?t=…): shown without the site header or footer. */
+export function isBillLinkRoute(pathname: string | null): boolean {
+  return pathname === '/b' || pathname === '/b/';
+}
 
 export function isFocusedRoute(pathname: string | null): boolean {
   if (!pathname) return false;

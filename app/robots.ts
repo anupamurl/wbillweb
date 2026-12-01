@@ -20,8 +20,8 @@ const aiCrawlers = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: '*', allow: '/', disallow: ['/dashboard', '/login'] },
-      { userAgent: aiCrawlers, allow: '/', disallow: ['/dashboard', '/login'] },
+      { userAgent: '*', allow: '/', disallow: ['/dashboard', '/login', '/b'] },
+      { userAgent: aiCrawlers, allow: '/', disallow: ['/dashboard', '/login', '/b'] },
     ],
     sitemap: `${brand.url}/sitemap.xml`,
     host: brand.url,

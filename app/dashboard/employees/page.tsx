@@ -7,6 +7,7 @@ import { useDashboard } from '@/lib/DashboardContext';
 import { formatPaise } from '@/lib/currency';
 import { cleanNumber, formatPhone, isIndianMobile } from '@/lib/phone';
 import { addEmployee, removeEmployee, TeamError, type Employee } from '@/lib/team';
+import { EARLY_ACCESS_PRO, maxEmployees } from '@/lib/plan';
 
 /** Owner only (the dashboard layout sends employees away). */
 export default function EmployeesPage() {
@@ -32,6 +33,8 @@ export default function EmployeesPage() {
   const active = employees.filter((e) => e.uid).length;
 
   if (!shop || !shopId) return null;
+  const limit = maxEmployees(shop);
+  const full = employees.length >= limit;
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,8 +44,13 @@ export default function EmployeesPage() {
           <p className="mt-1 max-w-xl text-sm text-ink-soft">
             People who make bills for {shop.name}. Their bills use your shop name, logo and bill numbers.
           </p>
+          <p className="mt-1 text-xs text-ink-soft">
+            {limit === 0
+              ? 'The Free plan is for 1 phone. Pro adds up to 2 staff phones.'
+              : `Up to ${limit + 1} phones per shop on Pro: you and ${limit} staff${EARLY_ACCESS_PRO ? ' (Pro is free in early access)' : ''}.`}
+          </p>
         </div>
-        {!adding && (
+        {!adding && !full && (
           <button
             type="button"
             onClick={() => setAdding(true)}
@@ -53,7 +61,15 @@ export default function EmployeesPage() {
         )}
       </div>
 
-      {adding && <AddEmployeeForm shopId={shopId} shopName={shop.name} onDone={() => setAdding(false)} />}
+      {full && (
+        <p className="rounded-xl border border-border bg-canvas px-4 py-3 text-sm text-ink-soft">
+          {limit === 0
+            ? 'Staff phones are part of Pro.'
+            : `You have ${employees.length} staff phones, the most your plan allows. Remove one to add someone else.`}
+        </p>
+      )}
+
+      {adding && !full && <AddEmployeeForm shopId={shopId} shopName={shop.name} onDone={() => setAdding(false)} />}
 
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Employees" value={String(employees.length)} hint={`${active} signed in · ${employees.length - active} invited`} />

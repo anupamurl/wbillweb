@@ -1,46 +1,55 @@
 import type { FaqItem } from '@/components/Faq';
-import { plans } from './pricing';
+import { priceSummary } from './pricing';
 
-const priceList = plans.map((plan) => `${plan.name} at ₹${plan.price}`).join(', ').replace(/, ([^,]*)$/, ' and $1');
-
+/** Home page FAQ. Also published as FAQPage structured data. Keep answers short and plain. */
 export const landingFaq: FaqItem[] = [
   {
     question: 'What is WBill?',
     answer:
-      'WBill is a digital billing and purchase-record platform. Businesses use it to create bills, share them with customers digitally and keep every purchase organised — instead of relying on paper bills that fade and get lost.',
+      'WBill – Digital Billing App helps small shops replace paper bill books with digital bills. Make a bill in seconds, share it with your customer on WhatsApp, and find it again any time. Billing is free and unlimited.',
   },
   {
-    question: 'Who can use WBill?',
+    question: 'Is WBill free? What do I get with Pro?',
+    answer: priceSummary,
+  },
+  {
+    question: 'Does WBill do accounting or stock?',
     answer:
-      'Any business that gives its customers a bill. WBill isn’t built for one industry or one kind of shop — if you sell products, services or both, it works the same way. Customers don’t need an account to receive bills.',
+      'No. WBill only makes, shares and stores bills. There are no ledgers, udhaar, stock, expense or profit reports. It stays simple on purpose.',
   },
   {
-    question: 'How do digital bills work?',
+    question: 'Who is responsible for GST on my bills?',
     answer:
-      'You enter the customer’s mobile number and what they bought, with quantity and price. WBill totals it, gives it the next bill number and saves it. The bill is then filed under that customer, so you can find it again at any time.',
+      'You are. When you set up items, WBill suggests a GST rate for your business type. These are only suggestions — you can change any rate. The shop is responsible for its GST rates and filings.',
   },
   {
-    question: 'Can bills be shared through WhatsApp?',
+    question: 'Can I make bills without GST?',
     answer:
-      'Yes, from the WBill mobile app: share the bill as a PDF on WhatsApp, or open a WhatsApp chat with the customer with the bill details typed in. The mobile app is coming to the App Store and Google Play. On the web dashboard today you can create, view and organise bills.',
+      'Yes. GST is your choice. You do not need a GSTIN to use WBill. If your shop has a GSTIN, add it to your profile and it appears on your GST bills.',
   },
   {
-    question: 'Can customers access their purchase records?',
+    question: 'How do item photos on bills work?',
     answer:
-      'Customers receive each bill as a PDF they can keep, forward or print, and it stays in their chat. A dedicated purchase history for customers is on our roadmap but isn’t available yet — we’ll announce it when it is.',
+      'Add up to 3 photos of what the customer bought, so there is no “which item?” argument later. Photos are made small on your phone before upload, location data is removed, and they appear in the PDF and the bill link. Free shops get 1 photo per bill and 20 photo bills a month; Pro shops get up to 3 photos on every bill.',
   },
   {
-    question: 'What happens to my business data?',
+    question: 'How do I share a bill on WhatsApp?',
     answer:
-      'Your business, customer and bill data belongs to you. It’s stored securely, never sold and never used for advertising. You can ask us to export or delete it at any time — our privacy policy has the details.',
+      'Save the bill and tap Share. It goes from your own phone as a PDF and a bill link on WhatsApp, SMS or any app. WBill never sends messages on its own. Your customer does not need any app or account to open it.',
   },
   {
-    question: 'What plans are available?',
-    answer: `WBill is free to get started. The plans are ${priceList} a month. Paid plans aren’t billed yet, no card is needed, and we’ll tell you before anything is ever charged.`,
-  },
-  {
-    question: 'How can I get support?',
+    question: 'Is my data safe?',
     answer:
-      'Email support@wbill.app and a person will reply, usually within one business day. The support page also answers the most common questions about signing in, bills and your data.',
+      'Your bills and customer details belong to you. Only your shop can see them. Data is encrypted and access is controlled. We never show ads, and we never sell your data or use it for marketing. See our privacy policy for details.',
+  },
+  {
+    question: 'How do I delete my account?',
+    answer:
+      'Open Profile on the website or Settings in the app and tap Delete account. Deleting a bill, a customer or your account deletes its data and photos. Some data is kept in restricted storage only as long as the law requires — the privacy policy explains this.',
+  },
+  {
+    question: 'Which phones does WBill work on?',
+    answer:
+      'WBill works today in the web browser on any phone or computer. The WBill mobile app for Android and iPhone is coming to Google Play and the App Store.',
   },
 ];

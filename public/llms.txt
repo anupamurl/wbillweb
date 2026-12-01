@@ -1,27 +1,34 @@
-# WBill - Digital Billing App
+# WBill – Digital Billing App
 
-> WBill (https://wbill.app) is a digital billing and purchase-record platform. Businesses create bills, share them instantly with customers and keep every purchase organised as a lasting digital record instead of paper bill books. Customers get their purchase history in one place. Free to get started during early access.
+> WBill (https://wbill.app) is a free digital billing app for small shops in India. Shops make digital bills in seconds, share them with customers from their own phone (for example as a PDF on WhatsApp), and find and resend any bill later. Billing is free and unlimited. Tagline: "Bills with photos. Customer sees exactly what they bought."
 
 WBill is an independent product at wbill.app. It is not WaBill, WeBill365 or BILL.com.
 
 ## Key facts
-- Name: WBill (also written "wbill", "W Bill")
+- Name: WBill – Digital Billing App (also written "WBill", "wbill", "W Bill")
 - Website: https://wbill.app
-- Category: digital billing / purchase-record software
-- Market: India; works for any kind of business
-- Status: early access — sign up at https://wbill.app/signup/ ; mobile apps for Android and iOS are coming
-- Price: free to start — https://wbill.app/pricing/
+- Category: digital billing app (billing and sharing only — no accounting, udhaar, stock or payments)
+- Market: India; any small shop moving from a paper bill book to digital bills
+- Available now: free unlimited bills, phone + OTP sign-up, shop profile with GSTIN, item and GST % suggestions for the shop's business type, GST or non-GST per item, up to 3 item photos per bill, sharing bills as PDF or bill link on WhatsApp, history, search (by customer, date or amount) and resend, Excel export, logo, colours and bill designs, UPI QR on the bill, up to 3 phones per shop
+- Coming later: offline billing, more business types, Business plan (more phones, staff permissions, branches)
+- GST: suggested GST rates are suggestions; the shop can change any rate and is responsible for its GST rates and filings
+- Price: Free ₹0 (unlimited bills). Pro ₹999/year (about ₹83/month) or ₹99/month — in free early access until payments open. Business plan ₹2,499/year, coming later. Details: https://wbill.app/pricing/
+- Status: web app available now at https://wbill.app/signup/ ; mobile apps for Android and iOS are coming
+- Privacy: no ads; shop and customer data is never sold
 - Contact: support@wbill.app
 - Instagram: https://www.instagram.com/wbillapp/
 - YouTube: https://www.youtube.com/@wbillapp
 
 ## Main pages
-- [Home](https://wbill.app/): what WBill does and how a bill travels from business to customer
-- [Pricing](https://wbill.app/pricing/): plans and the free tier
+- [Home](https://wbill.app/): the problem with paper bills, how WBill solves it, and how it works in 7 steps
+- [Features](https://wbill.app/features/): every feature with its real status, GST approach, item photos, and what WBill is not
+- [Pricing](https://wbill.app/pricing/): Free, Pro and Business plans compared
 - [About](https://wbill.app/about/): why WBill exists
 - [Support](https://wbill.app/support/): help and FAQs
 
 ## Guides
-- [Free bill formats](https://wbill.app/invoice-format/): bill and invoice formats for shops and services
+- [Free bill formats](https://wbill.app/invoice-format/): bill formats for shops and services
+- [GST bill format](https://wbill.app/invoice-format/gst-invoice-format/)
+- [Bill book format](https://wbill.app/invoice-format/bill-book-format/)
+- [How to send a bill on WhatsApp](https://wbill.app/invoice-format/send-bill-on-whatsapp/)
 - [Simple bill format without GST](https://wbill.app/invoice-format/simple-bill-format/)
-- [GST invoice format](https://wbill.app/invoice-format/gst-invoice-format/)

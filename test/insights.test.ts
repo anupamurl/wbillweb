@@ -13,6 +13,8 @@ function bill(partial: Partial<Bill> & { date: Date }): Bill {
     subtotal: 10000,
     gstTotal: 0,
     gstMode: '',
+    photos: [],
+    publicToken: '',
     grandTotal: 10000,
     status: 'active',
     createdBy: '',

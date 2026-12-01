@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Icon from '@/components/Icon';
 import { delay } from '@/lib/motion';
-import { comparison, plans, type Cell } from '@/content/pricing';
+import { comparison, neverLocked, plans, type Cell } from '@/content/pricing';
 
 const statusLabel = { app: 'In the mobile app', soon: 'Coming soon' } as const;
 
@@ -16,7 +16,7 @@ function StatusNote({ status }: { status: 'app' | 'soon' }) {
 export function PlanCards({ headingLevel = 'h3' }: { headingLevel?: 'h2' | 'h3' }) {
   const Heading = headingLevel;
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="mx-auto grid max-w-5xl gap-4 md:grid-cols-3">
       {plans.map((plan, index) => (
         <article
           key={plan.id}
@@ -27,15 +27,18 @@ export function PlanCards({ headingLevel = 'h3' }: { headingLevel?: 'h2' | 'h3' 
         >
           <div className="flex items-center justify-between gap-2">
             <Heading className="text-base font-semibold tracking-[-0.01em]">{plan.name}</Heading>
-            {plan.recommended && (
-              <span className="rounded-full bg-canvas/15 px-2.5 py-1 text-[0.68rem] font-medium">Recommended</span>
+            {plan.badge && (
+              <span className={`rounded-full px-2.5 py-1 text-[0.68rem] font-medium ${plan.recommended ? 'bg-canvas/15' : 'bg-canvas-deep text-ink-soft'}`}>
+                {plan.badge}
+              </span>
             )}
           </div>
           <p className="mt-6 flex items-baseline gap-1.5">
-            <span className="text-[2.6rem] font-semibold leading-none tracking-[-0.045em] tabular">₹{plan.price}</span>
-            <span className={`text-sm ${plan.recommended ? 'text-canvas/60' : 'text-ink-soft'}`}>/ month</span>
+            <span className="text-[2.6rem] font-semibold leading-none tracking-[-0.045em] tabular">{plan.price}</span>
+            <span className={`text-sm ${plan.recommended ? 'text-canvas/60' : 'text-ink-soft'}`}>{plan.period}</span>
           </p>
-          <p className={`mt-4 min-h-[3rem] text-sm leading-relaxed ${plan.recommended ? 'text-canvas/70' : 'text-ink-soft'}`}>{plan.blurb}</p>
+          <p className={`mt-2 text-xs ${plan.recommended ? 'text-canvas/60' : 'text-ink-soft'}`}>{plan.priceNote}</p>
+          <p className={`mt-4 min-h-[3rem] text-sm leading-relaxed ${plan.recommended ? 'text-canvas/80' : 'text-ink-soft'}`}>{plan.blurb}</p>
 
           <ul className={`mt-6 flex-1 space-y-3 border-t pt-6 text-sm ${plan.recommended ? 'border-canvas/15' : 'border-line'}`}>
             {plan.highlights.map((h) => (
@@ -53,14 +56,19 @@ export function PlanCards({ headingLevel = 'h3' }: { headingLevel?: 'h2' | 'h3' 
             ))}
           </ul>
 
-          <Link
-            href="/signup/"
-            className={`wb-btn wb-btn-md group mt-8 w-full ${plan.recommended ? 'bg-canvas text-ink hover:bg-canvas/90' : plan.id === 'free' ? 'wb-btn-primary' : 'wb-btn-secondary'}`}
-            aria-label={plan.id === 'free' ? 'Get started free' : `Get started — ${plan.name} plan`}
-          >
-            {plan.id === 'free' ? 'Get started free' : 'Get started'}
-            <Icon name="arrow" className="wb-arrow h-4 w-4" />
-          </Link>
+          {plan.cta.href ? (
+            <Link
+              href={plan.cta.href}
+              className={`wb-btn wb-btn-md group mt-8 w-full ${plan.recommended ? 'bg-canvas text-ink hover:bg-canvas/90' : 'wb-btn-primary'}`}
+            >
+              {plan.cta.label}
+              <Icon name="arrow" className="wb-arrow h-4 w-4" />
+            </Link>
+          ) : (
+            <p className="mt-8 rounded-full border border-dashed border-line-strong py-2.5 text-center text-sm font-medium text-ink-soft">
+              {plan.cta.label}
+            </p>
+          )}
         </article>
       ))}
     </div>
@@ -70,8 +78,8 @@ export function PlanCards({ headingLevel = 'h3' }: { headingLevel?: 'h2' | 'h3' 
 export function PricingNote() {
   return (
     <p className="mx-auto mt-8 max-w-2xl text-center text-sm leading-relaxed text-ink-soft">
-      Every account starts on Free. Paid plans aren’t billed yet — no card is needed, and we’ll tell you before
-      anything is ever charged. Prices in Indian rupees.
+      <strong className="font-semibold text-ink">{neverLocked}</strong> Payments are not live yet, so nothing is
+      charged today. We will give you notice before Pro payments start. Prices in Indian rupees.
     </p>
   );
 }
@@ -100,13 +108,15 @@ export function ComparisonTable() {
           <caption className="sr-only">What each WBill plan includes</caption>
           <thead>
             <tr className="border-b border-line">
-              <th scope="col" className="w-[34%] px-6 py-5 text-left font-medium text-ink-soft">
+              <th scope="col" className="w-[40%] px-6 py-5 text-left font-medium text-ink-soft">
                 Compare plans
               </th>
               {plans.map((plan) => (
                 <th key={plan.id} scope="col" className={`px-4 py-5 text-center font-semibold text-ink ${plan.recommended ? 'bg-canvas-deep' : ''}`}>
                   {plan.name}
-                  <span className="block text-xs font-normal text-ink-soft tabular">₹{plan.price}/mo</span>
+                  <span className="block text-xs font-normal text-ink-soft tabular">
+                    {plan.price} {plan.period}
+                  </span>
                 </th>
               ))}
             </tr>
@@ -114,7 +124,7 @@ export function ComparisonTable() {
           {comparison.map((group) => (
             <tbody key={group.group}>
               <tr>
-                <th scope="colgroup" colSpan={5} className="bg-canvas px-6 pb-2 pt-6 text-left font-mono text-[0.7rem] font-medium uppercase tracking-[0.1em] text-ink-faint">
+                <th scope="colgroup" colSpan={plans.length + 1} className="bg-canvas px-6 pb-2 pt-6 text-left font-mono text-[0.7rem] font-medium uppercase tracking-[0.1em] text-ink-faint">
                   {group.group}
                 </th>
               </tr>
@@ -141,7 +151,9 @@ export function ComparisonTable() {
             <summary className="flex cursor-pointer list-none items-center justify-between gap-4 p-5">
               <span>
                 <span className="block font-semibold text-ink">{plan.name}</span>
-                <span className="text-sm text-ink-soft tabular">₹{plan.price} / month</span>
+                <span className="text-sm text-ink-soft tabular">
+                  {plan.price} {plan.period}
+                </span>
               </span>
               <span className="flex h-8 w-8 items-center justify-center rounded-full border border-line text-ink">
                 <span className="wb-chevron text-lg leading-none">+</span>

@@ -108,7 +108,7 @@ export default function ItemCombobox({
                   <Highlight text={s.name} query={value} />
                 </p>
                 <p className="truncate text-[0.7rem] text-ink-soft">
-                  {s.source === 'mine' ? 'My item' : s.segment || 'Catalogue'} · GST {formatRate(s.gst)}
+                  {s.source === 'mine' ? 'My item' : s.segment || 'Catalogue'} · {s.nonGst ? 'Non-GST' : `GST ${formatRate(s.gst)}`}
                 </p>
               </div>
               <span className="shrink-0 text-sm font-semibold tabular-nums text-ink">{formatPaise(s.price)}</span>

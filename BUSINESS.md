@@ -203,9 +203,10 @@ All amounts are stored in **paise (integers)** so rounding never goes wrong.
 
 **Total: about 8 weeks** to store launch.
 
-## 14. Pricing (from the website)
+## 14. Pricing
 
-Free during early access. Planned plans at launch: **Free ₹0 · Starter ₹99 · Business ₹249 · Pro ₹499** per month. Plan limits are still to be decided.
+Superseded by the final business plan (`../Business Plan.pdf`, v1.0, 1 Dec 2026), which the website follows (`content/pricing.ts`):
+**Free ₹0** (unlimited bills, 1 item photo per bill, 20 photo bills a month, 1 phone) · **Pro ₹999/year (₹83/month) or ₹99/month** (up to 3 photos per bill, logo and designs, UPI QR, branded bill page, up to 3 phones) · **Business ₹2,499/year**, launching after 500 Pro shops. Pro is free early access until payments go live.
 
 ## 15. Risks and open questions
 

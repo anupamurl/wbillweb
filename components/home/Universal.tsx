@@ -1,7 +1,7 @@
 import { delay } from '@/lib/motion';
 import { Eyebrow } from '@/components/landing/primitives';
 
-/** Abstract bill tokens: no business names, no categories — just the shape of a record. */
+/** Abstract bill tokens: no business names, no categories — just the shape of a bill. */
 const ledger = [
   { no: 'WB-0001', amount: '₹1,240' },
   { no: 'WB-0418', amount: '₹389' },
@@ -15,16 +15,16 @@ const ledger = [
 
 const principles = [
   {
-    title: 'Any business that issues a bill',
-    body: 'If you sell something and give a bill, WBill fits. Products, services or both — a bill is a bill.',
+    title: 'Any small shop',
+    body: 'Still using a paper bill book? WBill fits. Mobile and electronics, clothing and footwear, furniture, hardware, auto parts — or any other shop.',
   },
   {
-    title: 'Small today, growing tomorrow',
-    body: 'Start free with your first bill. Your records grow with you, from a handful of customers to thousands.',
+    title: 'Just billing. Nothing heavy.',
+    body: 'No accounting, stock or udhaar to learn. Make the bill, share it, find it again. That’s it.',
   },
   {
-    title: 'Your records, your data',
-    body: 'Your business and customer records belong to you. Export or delete them whenever you ask.',
+    title: 'Your bills, your data',
+    body: 'Your bills belong to you. No ads, and we never sell your data. Delete it whenever you want.',
   },
 ];
 
@@ -33,13 +33,13 @@ export default function Universal() {
     <section aria-labelledby="universal-title" className="wb-section overflow-hidden border-t border-line">
       <div className="wb-container">
         <div className="mx-auto max-w-4xl text-center">
-          <Eyebrow className="wb-reveal justify-center">One platform, every business</Eyebrow>
+          <Eyebrow className="wb-reveal justify-center">Who it is for</Eyebrow>
           <h2 id="universal-title" className="wb-reveal wb-h2 mt-5 text-ink" style={delay(60)}>
-            Built for businesses. Designed for everyone.
+            For every shop moving from paper to digital bills.
           </h2>
           <p className="wb-reveal wb-lead mx-auto mt-6 max-w-2xl" style={delay(120)}>
-            Whether you manage a small business or a growing company, WBill makes digital billing and purchase
-            records simple.
+            WBill is made for small shops in India. If you give your customers a bill, WBill makes it digital — fast,
+            simple and free.
           </p>
         </div>
       </div>
@@ -60,7 +60,7 @@ export default function Universal() {
                 <span className="text-right">
                   <span className="block text-sm font-semibold tabular text-ink">{bill.amount}</span>
                   <span className="mt-0.5 flex items-center justify-end gap-1 text-[0.65rem] text-ink-soft">
-                    <span className="h-1.5 w-1.5 rounded-full bg-success" /> Recorded
+                    <span className="h-1.5 w-1.5 rounded-full bg-success" /> Saved
                   </span>
                 </span>
               </div>

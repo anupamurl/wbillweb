@@ -11,16 +11,17 @@ export default function Footer() {
       <div className="wb-container pb-10 pt-20">
         <div className="grid gap-14 lg:grid-cols-[1.2fr_2fr]">
           <div className="max-w-sm">
-            <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg" aria-label="WBill home">
+            <Link href="/" className="inline-flex items-center gap-2.5 rounded-lg" aria-label={`${site.fullName} home`}>
               <WbillMark size={28} />
               <span className="text-[1.08rem] font-semibold tracking-[-0.03em] text-ink">WBill</span>
             </Link>
             <p className="mt-5 text-[0.95rem] leading-relaxed text-ink-soft">
-              {site.tagline} Digital billing and purchase records for businesses of every kind.
+              <span className="font-medium text-ink">{site.fullName}.</span> {site.tagline} Free digital bills for every small
+              shop.
             </p>
             <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs text-ink-soft">
               <span className="h-1.5 w-1.5 rounded-full bg-ink-faint" aria-hidden="true" />
-              Mobile app for iOS and Android — coming soon
+              Mobile app coming to Google Play and the App Store
             </p>
           </div>
 
@@ -57,7 +58,7 @@ export default function Footer() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             {social.map((account) => (
               <a key={account.id} href={account.href} target="_blank" rel="noopener noreferrer" className="transition-colors hover:text-ink">
-                {account.label}
+                {account.label} {account.handle}
               </a>
             ))}
             <a href={`mailto:${site.email}`} className="transition-colors hover:text-ink">

@@ -8,8 +8,8 @@ import type { Cell, Rows } from './sheet';
  * Firestore access is in lib/segments.ts. Mirrors wbillmobile/lib/core/catalog.dart.
  */
 
-/** One product. `price` is in paise; `gst` a rate from GST_RATES. */
-export type CatalogItem = { name: string; price: number; gst: number };
+/** One product. `price` is in paise; `gst` a rate from GST_RATES; `nonGst` marks a non-GST item (gst is then 0). */
+export type CatalogItem = { name: string; price: number; gst: number; nonGst?: boolean };
 
 export const MAX_SEGMENT_ITEMS = 5000; // keeps one catalogue doc well under Firestore's 1 MB
 export const MAX_ITEM_NAME = 100;
@@ -228,8 +228,9 @@ export function itemsToRemember(lines: CatalogItem[], known: Suggestion[]): Cata
     if (!name || name.length > MAX_ITEM_NAME) continue;
     const k = itemKey(name);
     const prev = byKey.get(k);
-    if (prev && prev.price === l.price && prev.gst === l.gst) continue;
-    out.set(k, { name, price: l.price, gst: l.gst });
+    const nonGst = l.nonGst === true;
+    if (prev && prev.price === l.price && prev.gst === l.gst && (prev.nonGst === true) === nonGst) continue;
+    out.set(k, { name, price: l.price, gst: nonGst ? 0 : l.gst, ...(nonGst ? { nonGst: true } : {}) });
   }
   return [...out.values()];
 }

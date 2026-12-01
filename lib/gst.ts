@@ -49,15 +49,19 @@ export function lineGst(lineTotal: number, rate: number, mode: GstMode): number 
   return Math.round((lineTotal * bp) / 10000);
 }
 
-export type PricedLine = { name: string; qty: number; unitPrice: number; gstRate: number };
+/** `nonGst`: a non-GST item — never taxed and kept out of the GST summary (unlike a 0% item). */
+export type PricedLine = { name: string; qty: number; unitPrice: number; gstRate: number; nonGst?: boolean };
 export type TaxedLine = PricedLine & { lineTotal: number; gstAmount: number };
 
 /** Line totals, GST and the bill totals for a set of lines under a shop's mode. */
 export function computeBill(lines: PricedLine[], mode: GstMode) {
   const items: TaxedLine[] = lines.map((l) => {
-    const gstRate = mode === 'none' ? 0 : l.gstRate;
+    const nonGst = mode !== 'none' && l.nonGst === true;
+    const gstRate = mode === 'none' || nonGst ? 0 : l.gstRate;
     const lineTotal = l.qty * l.unitPrice;
-    return { ...l, gstRate, lineTotal, gstAmount: lineGst(lineTotal, gstRate, mode) };
+    const { nonGst: _drop, ...rest } = l;
+    void _drop;
+    return { ...rest, gstRate, lineTotal, gstAmount: lineGst(lineTotal, gstRate, mode), ...(nonGst ? { nonGst: true } : {}) };
   });
   const subtotal = items.reduce((s, i) => s + i.lineTotal, 0);
   const gstTotal = items.reduce((s, i) => s + i.gstAmount, 0);
@@ -72,10 +76,11 @@ export type GstRow = { rate: number; taxable: number; cgst: number; sgst: number
  * and the CGST/SGST halves (intra-state supply; an odd paisa goes to SGST).
  * Empty when the bill carries no GST (old bills, 'none' shops, all 0%).
  */
-export function gstSummary(bill: { items: { lineTotal: number; gstRate?: number; gstAmount?: number }[]; gstMode?: GstMode | ''; gstTotal?: number }): GstRow[] {
+export function gstSummary(bill: { items: { lineTotal: number; gstRate?: number; gstAmount?: number; nonGst?: boolean }[]; gstMode?: GstMode | ''; gstTotal?: number }): GstRow[] {
   if (!bill.gstMode || bill.gstMode === 'none' || !bill.gstTotal) return [];
   const byRate = new Map<number, GstRow>();
   for (const i of bill.items) {
+    if (i.nonGst) continue;
     const rate = i.gstRate ?? 0;
     const gst = i.gstAmount ?? 0;
     const taxable = bill.gstMode === 'inclusive' ? i.lineTotal - gst : i.lineTotal;
@@ -91,4 +96,18 @@ export function gstSummary(bill: { items: { lineTotal: number; gstRate?: number;
       const cgst = Math.floor(r.gst / 2);
       return { ...r, cgst, sgst: r.gst - cgst };
     });
+}
+
+/**
+ * True when the bill carries GST. Only then does it show the shop's GSTIN
+ * and the tax breakup (business plan, section 16); a bill whose items are
+ * all non-GST (or 0%) shows no tax details at all.
+ */
+export function billHasGst(bill: { items: { lineTotal: number; gstRate?: number; gstAmount?: number; nonGst?: boolean }[]; gstMode?: GstMode | ''; gstTotal?: number }): boolean {
+  return gstSummary(bill).length > 0;
+}
+
+/** "18%", or "Non-GST" for a non-GST item. */
+export function itemTaxLabel(item: { gstRate: number; nonGst?: boolean }): string {
+  return item.nonGst ? 'Non-GST' : `GST ${formatRate(item.gstRate)}`;
 }

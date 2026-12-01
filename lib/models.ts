@@ -1,5 +1,6 @@
 import type { DocumentSnapshot, Timestamp } from 'firebase/firestore';
 import { asGstMode, type GstMode } from './gst';
+import { asBillDesign, isBrandColor, type BillDesign } from './branding';
 
 /** Mirrors wbillmobile/lib/models/shop.dart. `shops/{uid}`. */
 export type Shop = {
@@ -17,6 +18,16 @@ export type Shop = {
   gstMode: GstMode;
   /** Optional GST number, printed on bills; '' when not set. See lib/gstin.ts. */
   gstin: string;
+  /** UPI ID for the payment QR on bills (Pro); '' when not set. See lib/branding.ts. */
+  upiId: string;
+  /** Bill accent colour (Pro), '#RRGGBB'; '' = WBill blue. */
+  brandColor: string;
+  /** Bill layout (Pro). */
+  billDesign: BillDesign;
+  /** Photo bills made this month, for the Free plan limit. See lib/plan.ts. */
+  photoUsage: { month: string; count: number } | null;
+  /** Set only by the server once payments are live; see lib/plan.ts. */
+  plan: 'pro' | '';
 };
 
 export function shopFromDoc(doc: DocumentSnapshot): Shop | null {
@@ -33,7 +44,17 @@ export function shopFromDoc(doc: DocumentSnapshot): Shop | null {
     segments: Array.isArray(d.segments) ? (d.segments as unknown[]).filter((x): x is string => typeof x === 'string') : [],
     gstMode: asGstMode(d.gstMode),
     gstin: typeof d.gstin === 'string' ? d.gstin : '',
+    upiId: typeof d.upiId === 'string' ? d.upiId : '',
+    brandColor: isBrandColor(d.brandColor) ? d.brandColor : '',
+    billDesign: asBillDesign(d.billDesign),
+    photoUsage: photoUsageOf(d.photoUsage),
+    plan: d.plan === 'pro' ? 'pro' : '',
   };
+}
+
+function photoUsageOf(value: unknown): Shop['photoUsage'] {
+  const u = value as { month?: unknown; count?: unknown } | null | undefined;
+  return u && typeof u.month === 'string' && typeof u.count === 'number' ? { month: u.month, count: u.count } : null;
 }
 
 export type BillItem = {
@@ -45,7 +66,12 @@ export type BillItem = {
   gstRate: number;
   /** GST in paise on this line (inside lineTotal when inclusive, on top when exclusive). */
   gstAmount: number;
+  /** A non-GST item (not a 0% GST item): never taxed, shown as "Non-GST". */
+  nonGst?: boolean;
 };
+
+/** An item photo on a bill: where it is stored, and its download URL. */
+export type BillPhoto = { path: string; url: string };
 
 /** Mirrors wbillmobile/lib/models/bill.dart. `shops/{uid}/bills/{id}`. */
 export type Bill = {
@@ -66,6 +92,10 @@ export type Bill = {
   createdBy: string;
   /** 'Owner' or the employee's name at the time. */
   createdByName: string;
+  /** Up to 3 item photos; [] on bills without photos. */
+  photos: BillPhoto[];
+  /** The bill link's token (wbill.app/b/?t=…); '' on bills made before bill links. */
+  publicToken: string;
 };
 
 export function billFromDoc(doc: DocumentSnapshot): Bill {
@@ -77,6 +107,7 @@ export function billFromDoc(doc: DocumentSnapshot): Bill {
     lineTotal: Number(i.lineTotal) || 0,
     gstRate: Number(i.gstRate) || 0,
     gstAmount: Number(i.gstAmount) || 0,
+    ...(i.nonGst === true ? { nonGst: true } : {}),
   }));
   return {
     id: doc.id,
@@ -92,7 +123,17 @@ export function billFromDoc(doc: DocumentSnapshot): Bill {
     status: 'active',
     createdBy: (d.createdBy as string) ?? '',
     createdByName: (d.createdByName as string) ?? '',
+    photos: photosOf(d.photos),
+    publicToken: typeof d.publicToken === 'string' ? d.publicToken : '',
   };
+}
+
+export function photosOf(value: unknown): BillPhoto[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((p): p is BillPhoto => Boolean(p) && typeof p.path === 'string' && typeof p.url === 'string')
+    .slice(0, 3)
+    .map((p) => ({ path: p.path, url: p.url }));
 }
 
 function toDate(value: unknown): Date {
